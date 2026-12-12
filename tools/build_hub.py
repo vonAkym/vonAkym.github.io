@@ -28,6 +28,8 @@ subjects = [
       text='Three weeks told as one story: from why firms buy IT to how it wins them an edge.'),
  dict(n='0007', code='CSE341', title='Software Architecture and Design', hue='#b6e35a', ready=True, href='cse341/',
       text='Six topics, one per lecture, told as one story: from what architecture is to how views and styles describe it. Plus a supplement of example views.'),
+ dict(n='0008', code='CSE342', title='Dependable Software Systems Engineering', hue='#ff8f3c', ready=True, href='cse342/',
+      text='Three topics told as one story: from the four ways to deal with faults to Byzantine agreement and the redundancy that keeps systems running. With quick checks, mock tests and progress tracking.'),
 ]
 def card(s):
     state = '<span class="state on"><i></i>Ready</span>' if s['ready'] else '<span class="state"><i></i>Coming soon</span>'
@@ -75,6 +77,10 @@ topics8 = [('01', 'The idea and the plan', 'Modules, phases, way of working'), (
            ('05', 'The proof', 'Feasibility results and honest limits'), ('06', 'The application', 'API, web app, security and tests')]
 rows8 = ''.join(f'<li><a href="cat405/#week-{int(n)}"><span class="wn">Topic {n}</span><span class="wt">{t}</span><span class="wd">{d}</span>'
                 f'<span class="wa">{svg(ARROW, 20, 2)}</span></a></li>' for n, t, d in topics8)
+topics9 = [('01', 'Dealing with faults', 'Avoid, eliminate, tolerate, forecast'), ('02', 'Byzantine faults', 'When a part lies two ways'),
+           ('03', 'Degradation faults and software', 'Redundancy that keeps service')]
+rows9 = ''.join(f'<li><a href="cse342/#week-{int(n)}"><span class="wn">Topic {n}</span><span class="wt">{t}</span><span class="wd">{d}</span>'
+                f'<span class="wa">{svg(ARROW, 20, 2)}</span></a></li>' for n, t, d in topics9)
 rows7 = ''.join(f'<li><a href="cpc357/#week-{int(n)}"><span class="wn">Topic {n}</span><span class="wt">{t}</span><span class="wd">{d}</span>'
                 f'<span class="wa">{svg(ARROW, 20, 2)}</span></a></li>' for n, t, d in topics7)
 rows = ''.join(f'<li><a href="cmt322/#week-{w[3] if len(w) > 3 else int(w[0])}"><span class="wn">Week {w[0]}</span><span class="wt">{w[1]}</span><span class="wd">{w[2]}</span>'
@@ -422,6 +428,7 @@ PAGE = f'''<!DOCTYPE html>
 </div>
 <div class="wrap"><div class="stats">
   <div><b>07</b><span>Subjects</span></div><div><b>07</b><span>Ready now</span></div><div><b>230</b><span>Flashcards</span></div>
+  <div><b>08</b><span>Subjects</span></div><div><b>08</b><span>Ready now</span></div><div><b>231</b><span>Flashcards</span></div>
 </div></div></section>
 
 <section class="s" id="method"><div class="wrap">
@@ -485,6 +492,13 @@ PAGE = f'''<!DOCTYPE html>
   <h2>Six topics, one chain.</h2>
   <p class="sub">Notes on the MyMakanRoute project. Each topic starts from the gap the last one left behind. Plus a <a href="cat405/#status">status and risks</a> section and a <a href="cat405/#meeting">supervisor meeting</a> guide.</p>
   <ul class="weeks">{rows8}</ul>
+</div></section>
+
+<section class="s" id="topics-cse342"><div class="wrap">
+  <p class="kicker">CSE342 · Dependable Software Systems Engineering</p>
+  <h2>Three topics, one chain.</h2>
+  <p class="sub">Each topic starts from the gap the last one left behind. Jump straight in.</p>
+  <ul class="weeks">{rows9}</ul>
 </div></section>
 
 <section class="end"><div class="wrap">
