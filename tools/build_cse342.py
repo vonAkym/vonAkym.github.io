@@ -50,6 +50,16 @@ def arr(x1, y1, x2, y2, uid, dash=False, fb=False, both=False):
     return f'<line class="{cls}" x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" marker-end="url(#{m}{uid})"{start}/>'
 
 
+def shot(src, alt, cap):
+    """A cropped lecture-slide picture (the owner asked for slide pictures on CSE342 only). Tap to enlarge."""
+    return (f'<figure class="shot"><button class="zoom" type="button" aria-label="Enlarge: {E(alt)}">'
+            f'<img src="img/{src}" alt="{E(alt)}" loading="lazy"></button><figcaption>{cap} <i>(Lecture slide.)</i></figcaption></figure>')
+
+
+def shots(*figs):
+    return '<div class="shots">' + ''.join(figs) + '</div>'
+
+
 def tbl(head, rows, cls=''):
     h = ''.join(f'<th>{c}</th>' for c in head)
     b = ''.join('<tr>' + ''.join((f'<th>{c}</th>' if i == 0 else f'<td>{c}</td>') for i, c in enumerate(r)) + '</tr>' for r in rows)
@@ -166,6 +176,7 @@ t1_vis = f'''
   <p class="small">Three processors receive the same input and run in parallel. A voter selects the value at least two of them agree on. Redrawn from the slide idea.</p>
   {voter('t1', [None] * 3, [15, 15, 20], 15, 'TMR: processors output 15, 15 and 20; the voter outputs 15', bad=(2,))}
   <p class="small">With a working voter and at most one faulty processor, the two correct processors always form the majority.</p>
+  {shot('t1-tmr.jpg', 'Slide: input to three processors, majority voter, system output', 'The slide\'s TMR figure: one input, three processors, a majority voter and the system output.')}
   {phases(['The voter detects a mismatch among the outputs.', 'Under the <b>single-fault assumption</b>, the voter identifies Processor 3 as the faulty unit.',
            'The voter isolates Processor 3 by ignoring its later outputs.', 'The system keeps using the matching outputs of Processors 1 and 2.'], 'What happens in TMR (Processor 3 has a permanent fault and returns 20)')}
   <h4>Limits of TMR</h4>
@@ -239,6 +250,7 @@ t2_vis = f'''
   <h3>5.7.1 The Byzantine Generals Problem</h3>
   <p class="small">Named in the work of <b>Leslie Lamport</b> (2013 Turing Award, also known for LaTeX), <b>Robert Shostak</b> and <b>Marshall Pease</b>.</p>
   <p>Several divisions of the Byzantine army camp outside an enemy city, each led by its own general. The generals can talk <b>only by messenger</b>. After watching the enemy they must agree on <b>one common plan</b>: either <b>all attack</b> or <b>all retreat</b>.</p>
+  {shot('t2-generals.jpg', 'Slide: generals around a castle, all attacking or all retreating', 'Left: every division attacks together. Right: every division retreats together. Either is fine; a split is not.')}
   <h4>The lieutenants compare messages</h4>
   {tri_traitor}
   <p class="small">Both lieutenants are loyal, and each sees only the order delivered to them. If each simply follows its own order, A attacks alone and B retreats. So they compare. But from A's point of view, two different stories fit what A sees:</p>
@@ -262,6 +274,7 @@ t2_vis = f'''
   {tbl(['What happens', 'How the software handles it'], [
    ['The controller is <b>healthy</b>. The route is clear, all safety checks pass, and it sends PROCEED to both computers.', 'Both choose PROCEED. This is <b>IC2, validity</b>: the healthy controller\'s instruction is kept.'],
    ['The controller is <b>faulty</b>. It sends PROCEED to A and STOP to B for the same decision.', 'After exchanging instructions, both see the conflict and apply a shared rule: <b>if commands conflict, choose STOP</b>. Both stop, so <b>IC1, agreement</b> holds. The train is held while the fault is investigated.']])}
+  {shot('t2-train.jpg', 'Slide: signal controller sending PROCEED and STOP to two computers, train held at red', 'The slide\'s train example: the controller (commander) sends to Computer A and Computer B (the lieutenants), which exchange instructions; the train is held at red.')}
 
   <h3>5.7.2 The Byzantine generals and computers</h3>
   <h4>TMR with a faulty processor</h4>
@@ -290,6 +303,7 @@ t2_vis = f'''
   <div class="two"><div><h4>Possibility 1: the commander is loyal</h4><p>So Lieutenant 2 is lying. IC2 requires you to choose <b>Attack</b>.</p></div>
   <div><h4>Possibility 2: the commander is faulty</h4><p>It told you Attack and told Lieutenant 2 Retreat, and Lieutenant 2 reports honestly.</p></div></div>
   <p class="small"><b>My own explanation of why this breaks:</b> you see the same two messages in both cases, so you must act the same way: Attack. In possibility 2, Lieutenant 2 is in your mirror position (commander says Retreat, you report "he said Attack"), so by the same reasoning it chooses Retreat. Two loyal lieutenants disagree, and IC1 fails. With only three participants no rule can satisfy both conditions.</p>
+  {shots(shot('t2-three-loyal.jpg', 'Slide: commander says attack to both; lieutenant 2 says he said retreat', 'Possibility 1: the commander is loyal and sent attack to both; Lieutenant 2 lies. Since the commander is loyal, IC2 requires you to choose Attack.'), shot('t2-three-faulty.jpg', 'Slide: commander says attack to lieutenant 1 and retreat to lieutenant 2', 'Possibility 2: the commander is faulty; Lieutenant 2 reports honestly. Lieutenant 1 sees the same messages in both.'))}
 
   <h3>5.7.4 Solutions</h3>
   {tbl(['Message model', 'Protocol', 'Example with one fault'], [
@@ -351,6 +365,7 @@ t3_vis = f'''
   <p>The platform the software runs on can be <b>much more complicated than expected</b>. Some equipment would not be needed just to execute the software, but the software must still run properly on the actual platform with all that equipment present.</p>
   <p class="small">Example: a temperature monitor reads a sensor, shows the temperature and raises an alarm when it is too high. One processor with memory can run it, and another processor acts as <b>standby</b>.</p>
   {standby}
+  {shot('t3-standby.jpg', 'Slide: main processor, watchdog timer, standby processor', 'The slide\'s picture: the main processor runs the monitor, the watchdog flags a missed heartbeat, the standby takes over.')}
   <h4>2. Software functionality: the four phases again</h4>
   {tbl(['Phase', 'What the software does'], [
    ['Detect errors', 'Compare readings from different hardware components and flag disagreements.'],
@@ -379,6 +394,7 @@ t3_vis = f'''
   <div class="callout"><b>Slide story:</b> a quiz system stores a mark of 11/15 as 1011 with parity 1. It reads back 1001 (9) with parity 1: three 1s, so a parity error. It cannot tell whether a data bit or the parity bit flipped, so it distrusts the mark, restores 11 from a verified copy of the saved submission, and if no copy exists shows "Mark unavailable" instead of the suspect value.</div>
   <h4>Example 2: mirrored disks</h4>
   <p>A disk mirror uses <b>two disks</b>, each with a complete copy of the data. Every update is written to both, and reads can come from either. Two 1 TB disks give <b>1 TB</b> of usable mirrored storage.</p>
+  {shot('t3-mirror.jpg', 'Slide: two disks with identical copies and identical write operations', 'Identical write operations go to both disks; reads come from one disk, chosen for efficiency.')}
   <ol class="tl">
     <li><b>Disk A fails</b><span>The file system carries on with Disk B: <b>fault masking</b>.</span></li>
     <li><b>Degraded mode</b><span>Users still reach their files, but B holds the only complete, up-to-date copy.</span></li>
@@ -393,6 +409,7 @@ t3_vis = f'''
    ['A1 fails', 'The whole A1–B1 pair leaves service, including the healthy B1. A2–B2 carries on.', 'Only A1 is isolated. A2–B2 carries on, B1 stays available.'],
    ['B2 then fails', 'Neither fixed pair works. <b>Service stops.</b>', 'The system connects A2 to B1. <b>Service continues.</b>']])}
   <p class="small">Slide example: A is a scanner, B a printer; a photocopy needs one working scanner linked to one working printer. In the flexible design copying survives A1 and B2 failing; it stops only if A2 also fails after A1.</p>
+  {shot('t3-copier.jpg', 'Slide: copiers made of scanner A and printer B in fixed and flexible designs', 'Fixed design: losing A1 and B2 stops copying. Flexible design: either scanner can send to either printer, so copying continues until A2 also fails.')}
   <h4>6.2.3 Static vs dynamic redundancy</h4>
   {tbl(['Design question', 'Static redundancy', 'Dynamic redundancy with powered-down spares'], [
    ['Which units operate normally?', 'All units operate from the start.', 'j units operate and detect errors; k more stay powered down as <b>cold spares</b>.'],
@@ -410,6 +427,7 @@ t3_vis = f'''
    ['During operation', 'More power, more heat to remove, more weight and more space.']])}
   <h4>6.3.1 Dual redundancy detects disagreement</h4>
   <p>Two units get the same input and run on a <b>shared clock</b>. A <b>comparator</b> checks whether their outputs agree. A mismatch signals an error, but two outputs alone cannot show which unit is right, so the software needs a defined response (flag the result as unreliable, request a diagnostic).</p>
+  {shot('t3-dual.jpg', 'Slide: two units on a shared clock feeding a comparator', 'Dual redundancy: Unit 1 and Unit 2 share the input, the clock and the power; a comparator produces the output.')}
   {phases(['The comparator detects different outputs.', 'It cannot identify the faulty component, so the whole system is treated as unreliable.',
            'The system shuts down to stop further use of its output.', 'Service stops. In monitoring, a warning tells the operator the reading is unavailable.'], 'Basic dual-redundant system')}
   <p class="small"><b>Why accept a design that shuts down?</b> A visible "reading unavailable" warning can be more useful than a plausible but wrong reading. Trade-off: the MTTF can be <b>shorter than a single unit\'s</b>, because a fault in either unit stops service.</p>
@@ -417,6 +435,7 @@ t3_vis = f'''
   <h4>6.3.2 Switched dual redundancy</h4>
   <p>Two units can provide the service, but only <b>one unit's output reaches users</b> at a time. Slide example: a university assignment portal.</p>
   {switched}
+  {shot('t3-switched.jpg', 'Slide: two units, error detection mechanism and a switch', 'The slide\'s switched dual figure: an error detection mechanism watches Unit 1 and controls the switch that picks the output.')}
   {tbl(['Part', 'Role'], [['Primary unit', 'Server A normally takes submissions and sends receipts.'], ['Backup unit', 'Server B can take over if A fails.'],
    ['Error detector', 'Monitors A and signals a suspected failure.'], ['Switch', 'Forwards A\'s output; once B is ready, forwards B\'s instead.']])}
   <p class="small">Moving service from primary to backup is <b>failover</b>. Basic dual redundancy compares two outputs; here a switch <b>selects</b> one.</p>
@@ -436,6 +455,7 @@ t3_vis = f'''
   <li><b>Software must preserve completed work:</b> the backup must tell a completed transaction from an interrupted one.</li></ul>
   <h4>6.3.3 N-modular redundancy</h4>
   <p><b>N identical modules</b> get the same input and compute in parallel; a <b>voter</b> picks the output. With <b>majority voting</b> more than half must agree. Two modules only reveal disagreement; a third lets two matching answers form a majority: <b>triple modular redundancy (TMR)</b>.</p>
+  {shots(shot('t3-nmr.jpg', 'Slide: N units on a shared clock feeding a voter', 'N-modular redundancy: Unit 1 to Unit N on a shared clock, all feeding the voter.'), shot('t3-hybrid.jpg', 'Slide: hybrid redundancy figure with phase table', 'Hybrid redundancy: N − S units vote, the rest wait as spares, with the slide\'s four-phase table.'))}
   {tbl(['Unit A', 'Unit B', 'Unit C', 'What the voter does (correct reading 25°C)'], [
    ['25°C', '25°C', '25°C', 'Outputs 25°C. All agree.'], ['25°C', '25°C', '48°C', 'Outputs 25°C despite C\'s error.'],
    ['25°C', '31°C', '48°C', '<b>No majority.</b> The rule cannot pick a result.'], ['25°C', '48°C', '48°C', 'Outputs <b>48°C</b>: two faulty units agreeing win.']])}
@@ -645,7 +665,8 @@ PAGE = f'''<!DOCTYPE html>
   {cards_html}
 </section>
 </main>
-<footer class="foot"><p>Built from the three CSE342 lecture decks: Dealing with Faults Part 1, Dealing with Faults Part 2 and Degradation Faults and Software Part 1 (Week 11). Written in my own words; diagrams are redrawn, not copied from the slides. Answers the slides leave blank are labelled as my own. Quizzes, scenarios and mock tests use only facts on this page; scenarios are my own practice stories.</p></footer>
+<footer class="foot"><p>Built from the three CSE342 lecture decks: Dealing with Faults Part 1, Dealing with Faults Part 2 and Degradation Faults and Software Part 1 (Week 11). Written in my own words with redrawn diagrams, plus cropped lecture-slide pictures (marked "Lecture slide"), which belong to the lecturer. Answers the slides leave blank are labelled as my own. Quizzes, scenarios and mock tests use only facts on this page; scenarios are my own practice stories.</p></footer>
+<dialog id="lightbox" aria-label="Enlarged picture"><button type="button" class="close" aria-label="Close">Close</button><img alt=""></dialog>
 <script>
 {JS}
 </script>
