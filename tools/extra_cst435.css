@@ -1,0 +1,47 @@
+/* ---- CST435-only additions (Topics 6 to 11, added 12 Dec 2026). Used only by build_cst435.py ---- */
+/* ---- CST435 Topics 9 to 11 colours ---- */
+.w9 { --c: #6b4fbb; --on: #ffffff; --ct: #6b4fbb; }
+.w10 { --c: #7a6000; --on: #ffffff; --ct: #7a6000; }
+.w11 { --c: #b8326e; --on: #ffffff; --ct: #b8326e; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .w9 { --c: #b9a4ff; --on: #0f1424; --ct: #b9a4ff; }
+  :root:not([data-theme="light"]) .w10 { --c: #e3c454; --on: #0f1424; --ct: #e3c454; }
+  :root:not([data-theme="light"]) .w11 { --c: #ff8fbf; --on: #0f1424; --ct: #ff8fbf; }
+}
+:root[data-theme="dark"] .w9 { --c: #b9a4ff; --on: #0f1424; --ct: #b9a4ff; }
+:root[data-theme="dark"] .w10 { --c: #e3c454; --on: #0f1424; --ct: #e3c454; }
+:root[data-theme="dark"] .w11 { --c: #ff8fbf; --on: #0f1424; --ct: #ff8fbf; }
+.bigp thead th.t9 { background: color-mix(in srgb, #6b4fbb 20%, var(--card)); } .bigp thead th.t10 { background: color-mix(in srgb, #7a6000 22%, var(--card)); }
+.bigp thead th.t11 { background: color-mix(in srgb, #b8326e 20%, var(--card)); }
+
+/* process with threads (Topic 6) */
+.proc { max-width: 640px; margin: 8px 0 14px; padding: 10px; border-radius: 12px; border: 2px solid var(--c); background: var(--card); }
+.proc > b { display: block; font: 700 1rem var(--display); color: var(--ct); margin-bottom: 6px; }
+.proc .shared { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+.proc .shared div, .proc .thr div { padding: 8px; border-radius: 8px; text-align: center; font-size: .88rem; }
+.proc .shared div { background: color-mix(in srgb, var(--c) 18%, var(--card)); border: 1px solid color-mix(in srgb, var(--c) 45%, var(--line)); font-weight: 600; }
+.proc .thr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.proc .thr div { border: 1px dashed color-mix(in srgb, var(--c) 60%, var(--line)); }
+.proc .thr small { display: block; color: var(--muted); }
+/* two layer stacks side by side (Topic 11) */
+.vm2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; max-width: 760px; margin: 8px 0 14px; }
+.vm2 figure { margin: 0; display: grid; gap: 4px; align-content: end; }
+.vm2 figcaption { font: 700 1rem var(--display); color: var(--ct); text-align: center; order: 99; padding-top: 4px; }
+.vm2 .r { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
+.vm2 .r span { padding: 8px 6px; border-radius: 6px; text-align: center; font-size: .86rem; background: color-mix(in srgb, var(--c) 14%, var(--card)); border: 1px solid color-mix(in srgb, var(--c) 40%, var(--line)); }
+.vm2 .r span.k { background: var(--c); color: var(--on); font-weight: 600; }
+.vm2 .r span.hw { background: color-mix(in srgb, var(--ink) 80%, var(--card)); color: var(--paper); }
+/* loop schedule strips (Topic 10) */
+.sched { display: grid; gap: 8px; margin: 8px 0 14px; max-width: 760px; }
+.sched .row { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 8px; align-items: center; font-size: .88rem; }
+.sched .strip { display: flex; height: 26px; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); }
+.sched .strip i { display: grid; place-items: center; font: 600 .72rem var(--mono); font-style: normal; color: #0f1424; border-right: 1px solid rgba(0,0,0,.25); min-width: 0; overflow: hidden; }
+.sched .t0 { background: #7fd6d8; } .sched .t1 { background: #f5c96a; } .sched .t2 { background: #ffaaa2; } .sched .t3 { background: #b3c0ff; }
+/* timing strips: concurrency vs parallelism (Topic 6) */
+.cp { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 8px 0 14px; }
+.cp figure { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); }
+.cp figcaption { font-size: .86rem; color: var(--muted); padding-top: 6px; }
+.cp .lane { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 6px; align-items: center; font-size: .82rem; margin: 4px 0; }
+.cp .bar { display: flex; height: 18px; gap: 2px; }
+.cp .bar i { flex: 1; border-radius: 3px; }
+.cp .a { background: var(--c); } .cp .b { background: color-mix(in srgb, var(--c) 35%, var(--card)); border: 1px solid var(--c); } .cp .z { background: transparent; }
