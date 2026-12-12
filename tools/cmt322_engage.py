@@ -1,19 +1,11 @@
 """Engagement content for the CMT322 page: quick-check quizzes, "You're the engineer" scenarios
-and the progress tracker markup. Used by build_notes.py. The behaviour is in engage.js, the look in engage.css.
+and mock tests. The markup comes from engage_lib.py. Used by build_notes.py. The behaviour is in engage.js, the look in engage.css.
 
 Every quiz fact comes from the lecture slides already on the page. The scenarios are my own practice
 stories built on those facts, and the page says so."""
-import html, random
-E = html.escape
+import engage_lib as L
 
 
-def shuffled(opts, ans, seed):
-    """Shuffle options the same way on every build, so the right answer is not always in one spot."""
-    order = list(range(len(opts)))
-    random.Random(seed).shuffle(order)
-    return [opts[i] for i in order], order.index(ans)
-
-# week key -> list of (question, [options], index of the right option, why)
 QUIZ = {
     1: [('Cutter (2000): what share of web projects failed to meet their business objectives?', ['53%', '63%', '79%', '84%'], 3,
          '84%. The others: 79% schedule delays, 63% budget overrun, 53% lacked functionality.'),
@@ -127,57 +119,6 @@ SCEN = {
 }
 
 
-def quiz(n):
-    items = QUIZ.get(n)
-    if not items:
-        return ''
-    out = [f'<h3>Quick check</h3><p class="small">Tap an answer. You get the reason straight away, and your score is saved in this browser.</p>'
-           f'<div class="quiz" data-quiz="w{n}">']
-    for k, (q, opts, ans, why) in enumerate(items):
-        qid = f'w{n}-q{k + 1}'
-        opts, ans = shuffled(opts, ans, qid)
-        out.append(f'<div class="qq" data-id="{qid}" data-answer="{ans}" role="group" aria-labelledby="{qid}-t">'
-                   f'<p class="qt" id="{qid}-t"><span class="qn">{k + 1}</span>{q}</p><div class="opts">')
-        out.extend(f'<button type="button" class="opt" data-i="{i}">{o}</button>' for i, o in enumerate(opts))
-        out.append(f'</div><p class="why" hidden>{why}</p></div>')
-    out.append(f'<p class="qscore" aria-live="polite">0 of {len(items)} answered</p></div>')
-    return ''.join(out)
-
-
-def scenario(n):
-    sc = SCEN.get(n)
-    if not sc:
-        return ''
-    setup, steps, ending = sc
-    out = [f'<h3>You\'re the engineer</h3><div class="scen" data-scen="w{n}">'
-           f'<p class="setup"><b>Scenario.</b> {setup}</p>']
-    for k, (prompt, choices) in enumerate(steps):
-        hid = '' if k == 0 else ' hidden'
-        choices = [choices[i] for i in shuffled(list(range(len(choices))), 0, f's{n}-{k}')[0]]
-        out.append(f'<div class="step" data-step="{k}"{hid}><p class="prompt"><span class="qn">{k + 1}</span>{prompt}</p><div class="opts">')
-        out.extend(f'<button type="button" class="opt" data-ok="{1 if ok else 0}" data-fb="{E(fb)}">{c}</button>' for c, ok, fb in choices)
-        out.append('</div><p class="fb" aria-live="polite"></p></div>')
-    out.append(f'<p class="end" hidden><b>Cleared.</b> {ending}</p>'
-               f'<p class="small note-own">My own practice story, built on the slide facts.</p></div>')
-    return ''.join(out)
-
-
-def done_button(n, label):
-    return (f'<div class="done-row"><button type="button" class="done" data-week="w{n}" data-label="{E(label)}" aria-pressed="false">'
-            f'<span class="box" aria-hidden="true"></span><span class="t">Mark {E(label)} as done</span></button></div>')
-
-
-def progress_bar():
-    return ('<div class="prog" id="prog" role="region" aria-label="Your progress">'
-            '<div class="row"><b class="pct">0%</b><div class="bar" aria-hidden="true"><i></i></div>'
-            '<button type="button" class="reset">Reset</button></div>'
-            '<p class="stats" aria-live="polite">Weeks done <span data-k="weeks">0</span>'
-            ' · Quick checks <span data-k="quiz">0</span>'
-            ' · Scenarios <span data-k="scen">0</span>'
-            ' · Mock tests <span data-k="mock">0</span>'
-            ' · Flashcards known <span data-k="cards">0</span></p></div>')
-
-
 # ---------------------------------------------------------------- mock tests
 # week key -> list of (question, [options], index of the right option, why). Answers stay hidden until Submit.
 MOCK = {
@@ -230,19 +171,25 @@ MOCK = {
 }
 
 
+# ---------------------------------------------------------------- markup (shared code in engage_lib.py)
+KEY = 'storymode-cmt322-v1'
+
+
+def quiz(n):
+    return L.quiz(n, QUIZ.get(n))
+
+
+def scenario(n):
+    return L.scenario(n, SCEN.get(n))
+
+
 def mock(n, label):
-    items = MOCK.get(n)
-    if not items:
-        return ''
-    out = [f'<h3>Mock test</h3><div class="mock" data-mock="w{n}">'
-           f'<p class="small">{len(items)} exam-style questions on {label}. Pick an answer for each, then press <b>Submit</b>. Answers and reasons appear only after you submit. Your best score is saved in this browser.</p><ol class="mq">']
-    for k, (q, opts, ans, why) in enumerate(items):
-        name = f'm{n}-{k + 1}'
-        opts, ans = shuffled(opts, ans, name)
-        out.append(f'<li class="mqi" data-answer="{ans}"><fieldset><legend><span class="qn">{k + 1}</span>{q}</legend>')
-        out.extend(f'<label class="mo"><input type="radio" name="{name}" value="{i}"><span>{o}</span></label>' for i, o in enumerate(opts))
-        out.append(f'</fieldset><p class="why" hidden>{why}</p></li>')
-    out.append('</ol><div class="mbar"><button type="button" class="msubmit">Submit</button>'
-               '<button type="button" class="mretry" hidden>Try again</button>'
-               '<p class="mres" aria-live="polite"></p></div></div>')
-    return ''.join(out)
+    return L.mock(n, MOCK.get(n), label)
+
+
+def done_button(n, label):
+    return L.done_button(n, label)
+
+
+def progress_bar():
+    return L.progress_bar(KEY, 'Weeks')

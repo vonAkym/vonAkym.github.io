@@ -19,7 +19,7 @@ subjects = [
  dict(n='0002', code='CPC357', title='IoT Architecture and Smart Applications', hue='#f0b429', ready=True, href='cpc357/',
       text='Five topics told as one story: from the IoT system map to sensors, circuits, networks and the cloud.'),
  dict(n='0003', code='CST435', title='Parallel and cloud computing', hue='#ff7a6e', ready=True, href='cst435/',
-      text='Five topics told as one story: from why one core stalled to how processes talk.'),
+      text='Eleven topics told as one story: from why one core stalled to threads, MPI, GPUs, OpenMP and the virtual machines under the cloud. With quick checks, mock tests and progress tracking.'),
  dict(n='0004', code='CAT402', title='Professional and Technopreneurship Development', hue='#8da2ff', ready=True, href='cat402/',
       text='Five topics told as one story: from the course map to running, selling and marketing an e-business.'),
  dict(n='0005', code='CAT405', title='Final year project', hue='#e08ada', ready=True, href='cat405/',
@@ -45,7 +45,10 @@ weeks = [('01', 'Why Web Engineering exists', 'Chaos meets discipline'), ('02', 
          ('10', 'Technologies for Web Applications II', 'Server side, MVC and sessions')]
 topics = [('01', 'Parallel and distributed computing', 'Why one core stalled'), ('02', 'Cloud computing', 'Rent computing like electricity'),
           ('03', 'Parallel architecture', 'What is inside a parallel machine'), ('04', 'Parallel software', 'The burden moves to the programmer'),
-          ('05', 'Communication', 'How processes talk')]
+          ('05', 'Communication', 'How processes talk'), ('06', 'Shared memory model', 'Threads share one memory'),
+          ('07', 'Pthreads', 'Real thread code, kept correct'), ('08', 'MPI in depth', 'Messages across a cluster'),
+          ('09', 'GPU and GPGPU', 'Thousands of small cores'), ('10', 'OpenMP', 'Parallelise with a pragma'),
+          ('11', 'Virtualization, Docker and Kubernetes', 'Sharing the machines')]
 rows2 = ''.join(f'<li><a href="cst435/#week-{int(n)}"><span class="wn">Topic {n}</span><span class="wt">{t}</span><span class="wd">{d}</span>'
                 f'<span class="wa">{svg(ARROW, 20, 2)}</span></a></li>' for n, t, d in topics)
 weeks3 = [('01', 'Information systems in global business', 'Technology alone does not pay'),
@@ -418,7 +421,7 @@ PAGE = f'''<!DOCTYPE html>
   <div class="halo" data-loop><span class="orb big" aria-hidden="true"></span><span class="orbit" aria-hidden="true"><span class="sx"><span class="sy"><i class="dot"></i></span></span></span><span class="orbit two" aria-hidden="true"><span class="sx"><span class="sy"><i class="dot"></i></span></span></span></div>
 </div>
 <div class="wrap"><div class="stats">
-  <div><b>07</b><span>Subjects</span></div><div><b>07</b><span>Ready now</span></div><div><b>206</b><span>Flashcards</span></div>
+  <div><b>07</b><span>Subjects</span></div><div><b>07</b><span>Ready now</span></div><div><b>230</b><span>Flashcards</span></div>
 </div></div></section>
 
 <section class="s" id="method"><div class="wrap">
@@ -444,7 +447,7 @@ PAGE = f'''<!DOCTYPE html>
 
 <section class="s" id="topics-cst435"><div class="wrap">
   <p class="kicker">CST435 · Parallel and cloud computing</p>
-  <h2>Five topics, one chain.</h2>
+  <h2>Eleven topics, one chain.</h2>
   <p class="sub">Each topic starts from the gap the last one left behind. Jump straight in.</p>
   <ul class="weeks">{rows2}</ul>
 </div></section>

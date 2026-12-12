@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
-"""CST435 Parallel and Cloud Computing: notes page built from the user's 5 lecture topics (7 decks)."""
+"""CST435 Parallel and Cloud Computing: notes page built from the user's 11 lecture topics (13 decks).
+Topics 1 to 5 live in this file; Topics 6 to 11 in cst435_more.py; quizzes, scenarios and mock tests in cst435_engage.py."""
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)  # repo root (the folder that GitHub Pages serves)
 import os, json
 from notes_lib import mindmap, terms, psn, qa, week, E
+import cst435_more as M
+from cst435_engage import quiz, scenario, mock, done_button, progress_bar
+from engage_lib import flashcards
 
 OUT = os.path.join(ROOT, 'cst435')
 os.makedirs(OUT, exist_ok=True)
@@ -513,7 +517,19 @@ story = [
  (4, 'The burden moves to software', 'Serial programs do not speed up on their own and compilers cannot parallelise well.',
   'Parallel algorithms, task and data parallelism, coordination, speedup laws and overhead analysis.', 'Separate processes with separate memory must talk to each other.'),
  (5, 'How processes talk', 'Distributed-memory processes can only cooperate by sending messages.',
-  'MPI, request-reply, RPC, RMI, gRPC, group communication, publish-subscribe and message queues.', 'Next in the course: writing real code with Pthreads, OpenMP, MPI and CUDA.'),
+  'MPI, request-reply, RPC, RMI, gRPC, group communication, publish-subscribe and message queues.', 'Messages cost time. Inside one machine, threads could share memory instead.'),
+ (6, 'Threads share one memory', 'Messages between processes are costly and can fail.',
+  'Threads inside one process share code and data; mutual exclusion, barriers and the rest keep them in order.', 'Shared data races. You need real code with locks.'),
+ (7, 'Pthreads: real thread code', 'The synchronization ideas must become working C code.',
+  'pthread_create and join, then mutexes, semaphores, barriers, condition variables and read-write locks.', 'Pthreads stops at the edge of one machine.'),
+ (8, 'MPI across a cluster', 'Cluster nodes do not share memory, so threads cannot reach across.',
+  'Communicators and ranks, blocking and non-blocking messages, and collectives such as scatter and reduce.', 'Each node still has only tens of CPU cores.'),
+ (9, 'Thousands of GPU cores', 'Some jobs repeat one small operation over millions of data items.',
+  'GPUs: hundreds to thousands of lightweight cores, programmed with CUDA, OpenCL or OpenACC.', 'CUDA and Pthreads mean rewriting code by hand.'),
+ (10, 'OpenMP: add a pragma', 'Rewriting serial code with Pthreads or CUDA is all or nothing.',
+  'Compiler directives with fork-join, data-sharing clauses, reduction, parallel for and loop scheduling.', 'All of it assumes you own the hardware.'),
+ (11, 'Share the machines', 'Physical servers sit underused, and the cloud must slice them up.',
+  'Hypervisors run many VMs on one host; Docker containers share the kernel; Kubernetes runs them at scale.', 'This is the engine under Topic 2\'s cloud: the story loops back.'),
 ]
 story_html = '<ol class="story">' + ''.join(
     f'<li class="w{n}"><a href="#week-{n}"><span class="wk">Topic {n}</span><h3>{t}</h3>'
@@ -524,7 +540,12 @@ numbers = [('S = T(1)/T(p)', 'speedup'), ('E = S / p', 'efficiency'), ('Cost = p
            ('5', 'cloud characteristics (on-demand, network, pooling, elasticity, measured)'), ('3 + 4', 'service models (IaaS, PaaS, SaaS) + deployment models'),
            ('4', 'Flynn classes: SISD, SIMD, MISD, MIMD'), ('4 to 16 KB', 'typical page size'), ('16 to 512', 'TLB entries'),
            ('7 vs 3', 'master receives for 8 cores: naive vs tree'), ('6 of 129', 'MPI calls needed for a full program'),
-           ('1006 ns', '1000 adds on a 7-stage pipeline'), ('1.42 vs 3.97', 'Amdahl vs Gustafson, α 0.67, P 10')]
+           ('1006 ns', '1000 adds on a 7-stage pipeline'), ('1.42 vs 3.97', 'Amdahl vs Gustafson, α 0.67, P 10'),
+           ('2.90 → 0.38 s', 'π with 1 → 8 threads (n = 10⁸, 8 cores)'), ('3.56 vs 0.38 s', 'busy-wait vs mutex at 64 threads'),
+           ('0 to N−1', 'MPI ranks in a communicator'), ('40+', 'organisations in the MPI Forum; 40+ group/communicator routines'),
+           ('1999 / 2006', 'first GPU (GeForce 256) / GPGPU with CUDA'), ('448 · 2560', 'Tesla 20-series / GTX 1080 GPU cores'),
+           ('44 · 35 · 13', 'OpenMP directives · runtime routines · env vars'), ('5000, 2500, 1250 …', 'guided chunks, 9999 iterations, 2 threads'),
+           ('32 MB', 'VMware ESXi footprint'), ('3', 'default K8s namespaces: default, kube-system, kube-public')]
 numbers_html = '<ul class="nums">' + ''.join(f'<li><b>{a}</b><span>{b}</span></li>' for a, b in numbers) + '</ul>'
 traps = [
  '<b>Amdahl</b> keeps the problem size fixed; <b>Gustafson</b> grows it with P. Both are correct for their own model.',
@@ -539,6 +560,19 @@ traps = [
  '<b>RPC</b> invokes functions; <b>RMI</b> invokes methods on objects. gRPC = protobuf + HTTP/2.',
  'The cloud <b>service models</b> (IaaS, PaaS, SaaS) are different from the <b>deployment models</b> (public, private, community, hybrid).',
  'Cloud can cost <b>more</b> in operating expense; CapEx savings are not guaranteed.',
+ '<b>Concurrency</b> = in progress together (one core is enough); <b>parallelism</b> = executing at the same instant (needs many cores).',
+ '<b>Process</b> = unit of allocation; <b>thread</b> = unit of execution. Threads share code and data but each has its <b>own stack</b>.',
+ '<b>Deadlock</b>: waiting for something that never happens (traffic jam). <b>Livelock</b>: busy reacting to each other (log bridge).',
+ 'A <b>mutex</b> gives exclusion but not order; a <b>semaphore</b> can enforce order, has no owner and is <b>not part of Pthreads</b> (semaphore.h).',
+ 'Busy-waiting wastes CPU and breaks down when <b>threads outnumber cores</b>; it can also be broken by compiler optimisation.',
+ 'A <b>blocking</b> MPI send returns when the buffer is safe to reuse, <b>not</b> when the data is received.',
+ 'MPI guarantees <b>order</b> (no overtaking) but <b>not fairness</b>. Every process in the communicator must join a collective.',
+ '<b>Allreduce</b> = Reduce + Bcast; <b>Reduce_scatter</b> = Reduce + Scatter; <b>Gather</b> is the reverse of Scatter.',
+ 'GPU: thread → <b>SP</b>, block → <b>SM</b>, grid → <b>device</b>. GPU <b>shared</b> memory is per block, on-chip; <b>global</b> is off-chip, uncached.',
+ 'POWER4 (2001) was the first <b>multicore CPU</b>; GeForce 256 (1999) the first <b>GPU</b>.',
+ 'OpenMP compilers <b>do not check</b> for loop-carried dependences. The <code>for</code> directive does not fork a new team; <code>parallel for</code> does.',
+ 'OpenMP <b>atomic</b> = one assignment only (fastest); <b>critical</b> = any block; <b>locks</b> = data structures. Do not mix them on one section.',
+ 'A Docker <b>image</b> is the snapshot; a <b>container</b> is its running instance. Containers share the host kernel; VMs each carry a guest OS.',
 ]
 traps_html = '<ul class="traps">' + ''.join(f'<li>{t}</li>' for t in traps) + '</ul>'
 cards = [
@@ -566,36 +600,63 @@ cards = [
  ('RPC in one line', 'A client stub marshals the call, the server stub unmarshals and runs it, and the result returns the same way. Can be synchronous or asynchronous.'),
  ('RPC vs RMI', 'RPC calls functions; RMI calls methods on remote objects with unique references and proxies/skeletons.'),
  ('Message queue primitives', 'Put, Get (blocks), Poll (never blocks), Notify (handler on arrival).'),
+ ('Process vs thread', 'Process: unit of allocation, own address space, heavy context switch. Thread: unit of execution, shares the address space, own stack, light switch.'),
+ ('Concurrency vs parallelism', 'Concurrency: two threads in progress at the same time. Parallelism: two threads executing at the same time, which needs multiple cores.'),
+ ('Turnaround vs throughput', 'One task in the least time (setting one dinner table) vs most tasks in a fixed time (banquet tables).'),
+ ('Race condition', 'Execution order assumed but not guaranteed; several threads access one location and at least one writes (musical chairs).'),
+ ('Deadlock vs livelock', 'Waiting for an event that never happens vs changing state in response to each other without progress.'),
+ ('pthread_create arguments', 'pthread_t* (out), attributes (NULL), the start function, a pointer to its argument. pthread_join waits for the thread.'),
+ ('Busy-wait vs mutex vs semaphore', 'Flag + while loop (wastes CPU, enforces order) vs lock/unlock (order by chance) vs sem_wait/sem_post (any start value, no owner, controls order).'),
+ ('Condition variable', 'A thread suspends until an event; another thread signals it to wake. Always paired with a mutex.'),
+ ('Read-write lock', 'Many readers at once or one writer. Wins when reads dominate (0.098 s vs 0.385 s at 4 threads, 99.9% Member).'),
+ ('False sharing', 'Different variables in the same cache line: one write invalidates the line in other caches, forcing memory access.'),
+ ('Group vs communicator vs rank', 'Group: ordered set of processes. Communicator: who may talk (MPI_COMM_WORLD = all). Rank: ID 0 to N−1.'),
+ ('Blocking vs non-blocking MPI', 'Blocking returns when the buffer is safe to reuse. Non-blocking returns at once; call wait before touching the buffer. Overlaps compute and communication.'),
+ ('MPI data-movement collectives', 'Bcast (same to all), Scatter (distinct pieces out), Gather (pieces in), Allgather (everyone gets all), Alltoall (everyone scatters).'),
+ ('GPU execution model', 'Thread runs on an SP, a block on an SM, a grid on the device.'),
+ ('GPU memory types', 'Register and local: one thread. Shared: one block, on-chip. Global, constant, texture: all threads and host (constant and texture cached, read-only).'),
+ ('CUDA processing flow', 'Copy data host → GPU, CPU launches kernel, GPU cores run it in parallel, copy results GPU → host.'),
+ ('OpenACC vs OpenCL vs CUDA', 'Directives like OpenMP vs framework for heterogeneous platforms vs Nvidia\'s GPU platform and API.'),
+ ('OpenMP fork-join', 'Master thread runs serially, forks a team at a parallel region, the team joins at the end and only the master continues.'),
+ ('private, firstprivate, lastprivate', 'Own copy / own copy initialised from before the region / own copy whose final value is copied out.'),
+ ('OpenMP schedules', 'static (fixed chunks, round-robin), dynamic (chunk on request), guided (shrinking chunks), runtime (OMP_SCHEDULE), auto.'),
+ ('atomic vs critical vs lock', 'One assignment, fastest / any block / mutual exclusion for a data structure.'),
+ ('Hypervisor', 'Virtual machine monitor: lets several OSes share one host, schedules CPU, manages memory, emulates I/O, keeps VMs apart.'),
+ ('Docker vs VM', 'Containers share the host OS through the Docker engine; each VM runs its own guest OS on a hypervisor.'),
+ ('Kubernetes objects', 'Namespace (virtual cluster), Pod (containers sharing network and storage), Deployment (manages pods), Service (stable endpoint: ClusterIP, NodePort, LoadBalancer).'),
 ]
-cards_html = '<div class="cards" id="cards">' + ''.join(
-    f'<button class="card" type="button" aria-pressed="false"><span class="front">{q}</span><span class="back">{a}</span></button>' for q, a in cards) + '</div>'
+cards_html = flashcards(cards)
+
+def W(n, *a):
+    return week(n, *a, mid=quiz(n) + scenario(n), end=mock(n, f'Topic {n}') + done_button(n, f'Topic {n}'))
+
 
 weeks_html = ''.join([
- week(1, '', 'Parallel and distributed computing', 'Why one fast core stopped being enough.',
+ W(1, '', 'Parallel and distributed computing', 'Why one fast core stopped being enough.',
       psn('Single-core clock speeds hit heat and power limits, though transistor counts kept growing.',
           'Put many cores on a chip, and study parallel and distributed computing with speedup, efficiency and scalability.',
           'Owning large parallel machines is expensive. What if you rent computing instead?'), MAPS[1], t1_vis, t1_terms, t1_boss),
- week(2, '', 'Cloud computing', 'Rent computing like electricity.',
+ W(2, '', 'Cloud computing', 'Rent computing like electricity.',
       psn('Hardware sized for peak load sits mostly idle, and buying it needs a big upfront spend.',
           'Cloud computing: on-demand, pooled, metered resources delivered as IaaS, PaaS or SaaS on public, private, community or hybrid clouds.',
           'Whatever you rent, its speed depends on how the hardware is built.'), MAPS[2], t2_vis, t2_terms, t2_boss),
- week(3, '', 'Parallel architecture', 'What is really inside a parallel machine.',
+ W(3, '', 'Parallel architecture', 'What is really inside a parallel machine.',
       psn('To use parallel hardware well you must know how caches, pipelines and many cores cooperate.',
           'Memory hierarchy, virtual memory, ILP, Flynn taxonomy, shared and distributed memory, interconnects and cache coherence.',
           'Hardware offers parallelism, but only software can exploit it.'), MAPS[3], t3_vis, t3_terms, t3_boss),
- week(4, '', 'Parallel software', 'The burden moves to the programmer.',
+ W(4, '', 'Parallel software', 'The burden moves to the programmer.',
       psn('Hardware and compilers cannot parallelise serial programs well enough on their own.',
           'Design parallel algorithms with task and data parallelism, coordinate cores, and judge results with speedup, Amdahl and Gustafson.',
           'Separate processes with separate memory can only cooperate by exchanging messages.'), MAPS[4], t4_vis, t4_terms, t4_boss),
- week(5, '', 'Communication', 'How processes talk to each other.',
+ W(5, '', 'Communication', 'How processes talk to each other.',
       psn('Distributed-memory processes have no shared variables, so they must send messages.',
           'MPI, request-reply, RPC, RMI, gRPC, group communication, publish-subscribe and message queues.',
-          'Next in the course: writing real programs with Pthreads, OpenMP, MPI and CUDA.'), MAPS[5], t5_vis, t5_terms, t5_boss),
-])
-nav = '<a class="wx" href="#big-picture">Big picture</a>' + ''.join(f'<a class="w{n}" href="#week-{n}">Topic {n}</a>' for n in range(1, 6)) + '<a class="wx" href="#cheat-sheet">Cheat sheet</a><a class="wx" href="#drill">Flashcards</a>'
+          'Every message costs time and can fail. Inside one machine, could threads simply share memory instead?'), MAPS[5], t5_vis, t5_terms, t5_boss),
+] + [W(n, '', M.TITLES[n][0], M.TITLES[n][1], psn(*M.PSN[n]), M.MAPS[n], M.VIS[n], M.TERMS[n], M.BOSS[n]) for n in range(6, 12)])
+nav = '<a class="wx" href="#big-picture">Big picture</a>' + ''.join(f'<a class="w{n}" href="#week-{n}">Topic {n}</a>' for n in range(1, 12)) + '<a class="wx" href="#cheat-sheet">Cheat sheet</a><a class="wx" href="#drill">Flashcards</a>'
 
-CSS = open(os.path.join(HERE, 'style.css')).read() + open(os.path.join(HERE, 'extra_cst.css')).read() + open(os.path.join(HERE, 'bigp.css')).read()
-JS = open(os.path.join(HERE, 'script.js')).read()
+CSS = open(os.path.join(HERE, 'style.css')).read() + open(os.path.join(HERE, 'extra_cst.css')).read() + open(os.path.join(HERE, 'extra_cst435.css')).read() + open(os.path.join(HERE, 'bigp.css')).read() + open(os.path.join(HERE, 'engage.css')).read()
+JS = open(os.path.join(HERE, 'script.js')).read() + open(os.path.join(HERE, 'engage.js')).read()
 CALC_JS = '''
 (function () {
   try {
@@ -645,24 +706,33 @@ PAGE = f'''<!DOCTYPE html>
   <a class="back" href="../">&larr; All subjects</a>
   <img class="subj" src="../assets/subjects/cst435.svg" width="96" height="96" alt="">
   <p class="eyebrow">CST435 Parallel and Cloud Computing · Test notes</p>
-  <h1>Topics 1 to 5, as one story</h1>
-  <p class="lead">Every topic exists because the one before it left a gap. Read it as <b>problem, solution, new problem</b>, and the facts hang together.</p>
+  <h1>Topics 1 to 11, as one story</h1>
+  <p class="lead">Every topic exists because the one before it left a gap. Read it as <b>problem, solution, new problem</b>, and the facts hang together. Every topic ends with a <b>quick check</b>, a <b>"You're the engineer"</b> scenario, boss-fight questions and a <b>mock test</b>; your progress is saved in this browser.</p>
   <nav class="jump" aria-label="Jump to a section">{nav}</nav>
 </header>
+{progress_bar()}
 <main>
 
 <section id="big-picture" class="bigp wx">
   <h2 class="sec">Big picture: read this first</h2>
-  <p class="headsup"><b>One question runs through the whole subject:</b> how do many processors, inside one box or spread over a network, work together on one job, and what does it cost? Topic 1 asks the question, Topic 2 shows where you can rent the answer, Topics 3 and 4 show how hardware and software deliver it, and Topic 5 shows how the separate pieces talk to each other.</p>
+  <p class="headsup"><b>One question runs through the whole subject:</b> how do many processors, inside one box or spread over a network, work together on one job, and what does it cost? Topic 1 asks the question, Topic 2 shows where you can rent the answer, Topics 3 and 4 show how hardware and software deliver it, and Topic 5 shows how the separate pieces talk to each other. Topics 6 to 10 turn it into code at every level: threads sharing memory (6, Pthreads in 7, OpenMP in 10), messages across a cluster (MPI, 8) and thousands of GPU cores (9). Topic 11 shows how the machines themselves are shared through virtualization, which is what makes Topic 2's cloud possible.</p>
   <h3>The chain: each topic fixes a gap the last one left</h3>
   <ol class="chain">
     <li class="w1"><span class="tn">Topic 1</span><b>Parallel and distributed computing</b><span class="kw">Multi-core, speedup, efficiency, scalability, shared vs distributed memory</span><span class="bridge">But owning big machines is costly &hellip;</span></li>
     <li class="w2"><span class="tn">Topic 2</span><b>Cloud computing</b><span class="kw">Rent, pool and meter resources: IaaS, PaaS, SaaS</span><span class="bridge">But speed depends on how the hardware is built &hellip;</span></li>
     <li class="w3"><span class="tn">Topic 3</span><b>Parallel architecture</b><span class="kw">Caches, ILP, Flynn, SMP and clusters, interconnects, coherence</span><span class="bridge">But hardware cannot parallelise your program &hellip;</span></li>
     <li class="w4"><span class="tn">Topic 4</span><b>Parallel software</b><span class="kw">Task and data parallelism, Amdahl, Gustafson, overhead</span><span class="bridge">But separate memories must send messages &hellip;</span></li>
-    <li class="w5"><span class="tn">Topic 5</span><b>Communication</b><span class="kw">MPI, RPC, RMI, gRPC, multicast, publish-subscribe, queues</span><span class="bridge">Next: write real code (Pthreads, OpenMP, MPI, CUDA)</span></li>
+    <li class="w5"><span class="tn">Topic 5</span><b>Communication</b><span class="kw">MPI, RPC, RMI, gRPC, multicast, publish-subscribe, queues</span><span class="bridge">But messages are costly inside one box &hellip;</span></li>
+    <li class="w6"><span class="tn">Topic 6</span><b>Shared memory model</b><span class="kw">Processes vs threads, concurrency, race conditions, mutual exclusion</span><span class="bridge">But shared data needs real locks &hellip;</span></li>
+    <li class="w7"><span class="tn">Topic 7</span><b>Pthreads</b><span class="kw">create/join, mutex, semaphore, barrier, condition variable, read-write lock</span><span class="bridge">But threads stop at the machine's edge &hellip;</span></li>
+    <li class="w8"><span class="tn">Topic 8</span><b>MPI in depth</b><span class="kw">Communicators, ranks, blocking vs non-blocking, collectives</span><span class="bridge">But CPUs have only tens of cores &hellip;</span></li>
+    <li class="w9"><span class="tn">Topic 9</span><b>GPU and GPGPU</b><span class="kw">SIMD, SM and SP, GPU memory, OpenACC, OpenCL, CUDA</span><span class="bridge">But CUDA and Pthreads mean rewriting code &hellip;</span></li>
+    <li class="w10"><span class="tn">Topic 10</span><b>OpenMP</b><span class="kw">Fork-join, pragmas, clauses, reduction, parallel for, scheduling</span><span class="bridge">But who shares the machines it all runs on &hellip;</span></li>
+    <li class="w11"><span class="tn">Topic 11</span><b>Virtualization</b><span class="kw">Hypervisors and VMs, Docker containers, Kubernetes</span><span class="bridge">Back to Topic 2: this is how the cloud slices hardware</span></li>
   </ol>
 
+  <h3>How the first topics connect to the last</h3>
+  <p class="small"><b>Topic 2 to Topic 11:</b> Topic 2 listed <b>virtualization</b> among the enabling technologies of the cloud, and its IaaS example (Amazon EC2) rents virtual servers. Topic 11 opens that box: a hypervisor slices one physical server into many VMs, and the provisioning steps show how a cloud portal hands you one. <b>Topic 1 to Topics 7 to 10:</b> Topic 1 split systems into shared memory (examples: Pthreads, OpenMP, CUDA) and distributed memory (example: MPI). Topics 7 to 10 are exactly those four.</p>
   <h3>How Topic 1 connects to Topic 5</h3>
   <p class="small">Topic 1 (slide 20) lists the issues that parallel and distributed computing share: <b>interprocess communication</b>, resource management, scheduling and load balancing, and grain size. Topic 5 is the full answer to the first one. Topic 1 also splits systems into <b>shared-memory</b> (cooperate by sharing data) and <b>distributed-memory</b> (cooperate by messages). Topic 5 is the toolbox for the second kind: MPI, RPC, RMI, gRPC, multicast, publish-subscribe and queues.</p>
   <div class="promise tbl-wrap"><table><thead><tr><th>Topic 1 raised &hellip;</th><th>Answered in &hellip;</th></tr></thead><tbody>
@@ -672,30 +742,36 @@ PAGE = f'''<!DOCTYPE html>
     <tr><td>Absolute performance and price/performance</td><td><b>Topic 3</b> (how hardware gets fast), <b>Topic 4</b> (speedup, Amdahl, Gustafson), <b>Topic 2</b> (pay per use).</td></tr>
     <tr><td>Computation-to-communication ratio</td><td><b>Topic 4</b> (overhead, latency, bandwidth) and <b>Topic 5</b> (what each message costs and can go wrong).</td></tr></tbody></table></div>
 
-  <h3>Five threads that run through all five topics</h3>
+  <h3>Five threads that run through all eleven topics</h3>
   <p class="small">These links are my own summary of the slides, to show how the topics connect. They are not slide text.</p>
-  <div class="tbl-wrap"><table><thead><tr><th>Thread</th><th class="t1">T1 Intro</th><th class="t2">T2 Cloud</th><th class="t3">T3 Architecture</th><th class="t4">T4 Software</th><th class="t5">T5 Communication</th></tr></thead><tbody>
-    <tr><th>How machines share data</th><td>Shared memory vs distributed memory basics</td><td>Cloud components talk through APIs and web services</td><td>SMP, UMA/NUMA vs clusters; cache coherence</td><td>Shared: fork threads. Distributed: start processes</td><td>Message passing (MPI) vs the shared-memory model</td></tr>
-    <tr><th>The cost of talking</th><td>Computation-to-communication ratio; efficiency fell from 98.75% to 86% as p grew</td><td>Network latency; data-transfer charges</td><td>Bus contention, coherence traffic, interconnect limits</td><td>Latency, bandwidth, overhead</td><td>Failures: omission, timeouts, duplicate requests</td></tr>
-    <tr><th>Scaling up</th><td>Strong and weak scalability</td><td>Rapid elasticity, scalability</td><td>A bus stops scaling around 64 processors</td><td>Serial part caps speedup (Amdahl)</td><td>Multicast and group communication reach many receivers</td></tr>
-    <tr><th>Hiding the complexity</th><td>Distributed systems aim for a single system image</td><td>Cloud hides the infrastructure</td><td>A cluster presents one system image</td><td>Not hidden: you design the coordination yourself</td><td>Stubs and proxies make a remote call look local</td></tr>
-    <tr><th>Many workers together</th><td>Multi-core chips, clusters, grids</td><td>Multi-tenancy, resource pooling</td><td>MIMD, SMT, multicore</td><td>Task and data parallelism</td><td>Group communication, publish-subscribe</td></tr></tbody></table></div>
+  <div class="tbl-wrap"><table><thead><tr><th>Thread</th><th class="t1">T1 Intro</th><th class="t2">T2 Cloud</th><th class="t3">T3 Architecture</th><th class="t4">T4 Software</th><th class="t5">T5 Communication</th><th class="t6">T6 Shared memory</th><th class="t7">T7 Pthreads</th><th class="t8">T8 MPI</th><th class="t9">T9 GPU</th><th class="t10">T10 OpenMP</th><th class="t11">T11 Virtualization</th></tr></thead><tbody>
+    <tr><th>How machines share data</th><td>Shared memory vs distributed memory basics</td><td>Cloud components talk through APIs and web services</td><td>SMP, UMA/NUMA vs clusters; cache coherence</td><td>Shared: fork threads. Distributed: start processes</td><td>Message passing (MPI) vs the shared-memory model</td><td>Threads share code and data segments</td><td>Global variables shared, locals private</td><td>No sharing: send and receive only</td><td>Register, shared, global memory scopes</td><td>shared and private clauses</td><td>Pods share network and storage; volumes</td></tr>
+    <tr><th>The cost of talking</th><td>Computation-to-communication ratio; efficiency fell from 98.75% to 86% as p grew</td><td>Network latency; data-transfer charges</td><td>Bus contention, coherence traffic, interconnect limits</td><td>Latency, bandwidth, overhead</td><td>Failures: omission, timeouts, duplicate requests</td><td>Process IPC needs context switches</td><td>Busy-waiting burns CPU; lock contention</td><td>Buffering; non-blocking calls overlap it</td><td>Copy data host to GPU and back</td><td>Forking teams; atomic vs critical cost</td><td>Hypervisor overhead; containers lighter</td></tr>
+    <tr><th>Scaling up</th><td>Strong and weak scalability</td><td>Rapid elasticity, scalability</td><td>A bus stops scaling around 64 processors</td><td>Serial part caps speedup (Amdahl)</td><td>Multicast and group communication reach many receivers</td><td>Runtime maps many tasks to cores</td><td>Mutex holds at 64 threads; busy-wait collapses</td><td>Collectives over a whole communicator</td><td>Thousands of threads for full efficiency</td><td>Schedules balance loop iterations</td><td>Deployments scale replicas</td></tr>
+    <tr><th>Hiding the complexity</th><td>Distributed systems aim for a single system image</td><td>Cloud hides the infrastructure</td><td>A cluster presents one system image</td><td>Not hidden: you design the coordination yourself</td><td>Stubs and proxies make a remote call look local</td><td>Not hidden: you guard critical regions</td><td>You create, join and lock by hand</td><td>Communicators hide which nodes talk</td><td>Kernel launch hides thread creation</td><td>Directives hide thread management</td><td>Hypervisor makes each guest think it owns the machine</td></tr>
+    <tr><th>Many workers together</th><td>Multi-core chips, clusters, grids</td><td>Multi-tenancy, resource pooling</td><td>MIMD, SMT, multicore</td><td>Task and data parallelism</td><td>Group communication, publish-subscribe</td><td>Task and data decomposition</td><td>Threads split the π loop</td><td>Ranks split the data (scatter)</td><td>One thread per array element</td><td>Team splits loop iterations</td><td>Many VMs and containers on one host</td></tr></tbody></table></div>
 
   <h3>The three levels of a modern HPC system</h3>
   <p class="small">Topic 1 (HPC trends) says modern machines combine three kinds of parallelism. Each lands in a later topic.</p>
   <div class="hpc">
-    <div><b>Between nodes: MPI</b>Message passing across a cluster. Topic 5 (communication), Topic 3 (clusters, interconnects).</div>
-    <div><b>Inside a node: OpenMP</b>Multi-core CPUs sharing memory. Topic 3 (shared memory, coherence), Topic 4 (threads).</div>
-    <div><b>Accelerators: CUDA</b>Massively parallel GPUs. Topic 3 (SIMD, GPUs).</div>
+    <div><b>Between nodes: MPI</b>Message passing across a cluster. Topic 5 (communication), Topic 3 (clusters, interconnects), <b>Topic 8</b> (MPI in depth).</div>
+    <div><b>Inside a node: OpenMP</b>Multi-core CPUs sharing memory. Topic 3 (shared memory, coherence), Topic 6 (threads), Topic 7 (Pthreads), <b>Topic 10</b> (OpenMP).</div>
+    <div><b>Accelerators: CUDA</b>Massively parallel GPUs. Topic 3 (SIMD, GPUs), <b>Topic 9</b> (GPGPU and CUDA).</div>
   </div>
 
-  <h3>If you remember only five sentences</h3>
+  <h3>If you remember only one sentence per topic</h3>
   <ol class="five">
     <li><b>Topic 1:</b> a single core ran out of heat budget, so chips got more cores, and we measure the gain with speedup, efficiency and scalability.</li>
     <li><b>Topic 2:</b> instead of buying for peak load, rent shared, metered resources on demand, as IaaS, PaaS or SaaS.</li>
     <li><b>Topic 3:</b> speed depends on the memory hierarchy, instruction-level tricks, how processors share memory, and keeping caches coherent.</li>
     <li><b>Topic 4:</b> software must be redesigned for parallelism, and its gain is capped by the serial part and by overhead.</li>
     <li><b>Topic 5:</b> processes with separate memories cooperate only by messages: MPI, remote calls, groups, events and queues.</li>
+    <li><b>Topic 6:</b> inside one machine, threads share a process's memory cheaply, so they must be kept from racing with mutual exclusion and synchronization.</li>
+    <li><b>Topic 7:</b> Pthreads creates and joins threads in C and guards shared data with mutexes, semaphores, barriers, condition variables and read-write locks.</li>
+    <li><b>Topic 8:</b> MPI programs are ranks in a communicator exchanging blocking or non-blocking messages and joining collectives such as scatter and reduce.</li>
+    <li><b>Topic 9:</b> GPUs run thousands of lightweight threads for data-parallel work; CUDA copies data in, launches a kernel and copies results back.</li>
+    <li><b>Topic 10:</b> OpenMP parallelises serial code incrementally with pragmas: fork-join, scoping clauses, reduction, parallel for and loop schedules.</li>
+    <li><b>Topic 11:</b> virtualization lets one machine host many VMs or containers, and Kubernetes manages containers at scale, which is the engine of the cloud.</li>
   </ol>
 </section>
 
@@ -714,11 +790,11 @@ PAGE = f'''<!DOCTYPE html>
 </section>
 <section id="drill" class="band wx">
   <h2 class="sec">Flashcards</h2>
-  <p class="small">Tap a card to flip it. Say the answer out loud before you flip.</p>
+  <p class="small">Tap a card to flip it. Say the answer out loud before you flip. Press <b>I know this</b> when you have it, and it counts on the progress bar.</p>
   {cards_html}
 </section>
 </main>
-<footer class="foot"><p>Built from the CST435 lecture decks (Topics 1 to 5, including Parts 1 and 2). Diagrams are redrawn, not copied from the slides. Practical sections on Pthreads, OpenMP, MPI programming and CUDA are not in these decks.</p></footer>
+<footer class="foot"><p>Built from the CST435 lecture decks: Topics 1 to 5 (including Parts 1 and 2) and Topics 6 to 11 (Shared Memory Model, Pthreads, MPI, GPU Intro, OpenMP, Virtualization). Diagrams are redrawn, not copied from the slides; code is shortened from the slides. Quizzes, scenarios and mock tests use only facts on this page; scenarios are my own practice stories.</p></footer>
 <script>
 {JS}
 {CALC_JS}

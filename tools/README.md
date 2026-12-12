@@ -19,19 +19,23 @@ Python 3 only, no packages needed.
 |---|---|---|
 | `build_hub.py` | hub | Hub page: its own CSS and JS are inside the script |
 | `build_notes.py` | CMT322 | CMT322 notes page, Weeks 1 to 5, 9 and 10 (contains its own content and mind-map helper) |
-| `build_cst435.py` | CST435 | CST435 notes page (content for all five topics) |
+| `build_cst435.py` | CST435 | CST435 notes page: Topics 1 to 5, Big picture, cheat sheet, flashcards |
+| `cst435_more.py` | CST435 | Topics 6 to 11: mind maps, visuals, terms, boss fights |
+| `cst435_engage.py` | CST435 | Quick checks, scenarios and mock tests for all 11 topics (localStorage key `storymode-cst435-v1`) |
+| `extra_cst435.css` | CST435 | CST435-only styles for Topics 6 to 11 (colours w9 to w11, process, VM/container stacks, schedules) |
 | `build_cmt323.py` | CMT323 | CMT323 notes page (Weeks 1 to 3) with its own small SVG helpers |
 | `build_cpc357.py` | CPC357 | CPC357 notes page (Topics 1 to 5, Project). Same helpers and CSS as CAT402 |
 | `build_cat405.py` | CAT405 | CAT405 notes page on the owner's MyMakanRoute project (Topics 1 to 6, Status, Meeting). No slides; same helpers and CSS as CSE341 |
 | `build_cat402.py` | CAT402 | CAT402 notes page (Topics 1 to 5, Mini project, Exclusive Tips). Same helpers and CSS as CSE341 |
 | `build_cse341.py` | CSE341 | CSE341 notes page (Topics 1 to 5). Copies the SVG helpers from `build_cmt323.py` and uses `extra_cmt323.css` for diagrams |
-| `notes_lib.py` | CST435 | Shared helpers: `mindmap`, `terms`, `psn`, `qa`, `week` |
+| `notes_lib.py` | CST435 and others | Shared helpers: `mindmap`, `terms`, `psn`, `qa`, `week` (optional `mid` and `end` slots for engagement blocks) |
 | `style.css` | all notes pages | Notebook look, topic colours, mind maps, flashcards |
 | `extra_cmt323.css` | CMT323 | Redrawn-diagram styles, 3-step chain, time/space grid, value-chain grid |
 | `extra_cst.css` | CST435, CMT323 | Timelines, bars, layers, Flynn grid, calculator and similar components |
 | `bigp.css` | all notes pages | The "Big picture" section at the top of each page |
 | `script.js` | all notes pages | Flashcards flip and the image lightbox |
-| `cmt322_engage.py` | CMT322 | Quick-check, scenario and mock-test content plus the progress-bar markup |
-| `engage.js`, `engage.css` | CMT322 | Behaviour and look of the quizzes, scenarios, mock tests, mark-as-done and progress bar (localStorage) |
+| `cmt322_engage.py` | CMT322 | Quick-check, scenario and mock-test content |
+| `engage_lib.py` | CMT322, CST435 | Shared markup for quick checks, scenarios, mock tests, done buttons, flashcard "I know this" and the progress bar |
+| `engage.js`, `engage.css` | CMT322, CST435 | Behaviour and look of the quizzes, scenarios, mock tests, mark-as-done and progress bar (localStorage) |
 
 Running a builder rewrites its page completely, so never hand-edit the generated HTML. See `CLAUDE.md` in the repo root for the rules and the checklist before pushing.

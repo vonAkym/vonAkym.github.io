@@ -418,7 +418,7 @@ h3.part small { font: 500 .78rem var(--mono); color: var(--muted); }
   <p class="lead">Every week exists because the week before it wasn't enough. Read it as <b>problem, solution, new problem</b>, and the facts hang together. Every week ends with a <b>quick check</b>, a <b>"You're the engineer"</b> scenario, boss-fight questions and a <b>mock test</b>; your progress is saved in this browser.</p>
   <nav class="jump" aria-label="Jump to a section"><a class="wx" href="#big-picture">Big picture</a><a class="w1" href="#week-1">Week 1</a><a class="w2" href="#week-2">Week 2</a><a class="w3" href="#week-3">Week 3</a><a class="w4" href="#week-4">Week 4</a><a class="w5" href="#week-5">Week 5</a><a class="w6" href="#week-9">Week 9</a><a class="w7" href="#week-10">Week 10</a><a class="wx" href="#cheat-sheet">Cheat sheet</a><a class="wx" href="#drill">Flashcards</a></nav>
 </header>
-<div class="prog" id="prog" role="region" aria-label="Your progress"><div class="row"><b class="pct">0%</b><div class="bar" aria-hidden="true"><i></i></div><button type="button" class="reset">Reset</button></div><p class="stats" aria-live="polite">Weeks done <span data-k="weeks">0</span> · Quick checks <span data-k="quiz">0</span> · Scenarios <span data-k="scen">0</span> · Mock tests <span data-k="mock">0</span> · Flashcards known <span data-k="cards">0</span></p></div>
+<div class="prog" id="prog" data-key="storymode-cmt322-v1" role="region" aria-label="Your progress"><div class="row"><b class="pct">0%</b><div class="bar" aria-hidden="true"><i></i></div><button type="button" class="reset">Reset</button></div><p class="stats" aria-live="polite">Weeks done <span data-k="weeks">0</span> · Quick checks <span data-k="quiz">0</span> · Scenarios <span data-k="scen">0</span> · Mock tests <span data-k="mock">0</span> · Flashcards known <span data-k="cards">0</span></p></div>
 <main>
 
 <section id="big-picture" class="bigp wx">
@@ -882,10 +882,11 @@ $object = unserialize($_SESSION['sample']);     // retrieve</code></pre>
     box.addEventListener('click', function (e) { if (e.target === box) { box.close(); } });
   } catch (e) {}
 })();
-/* CMT322 engagement: quick checks, scenarios, mock tests, "mark as done" and the progress bar.
+/* Engagement (CMT322, CST435): quick checks, scenarios, mock tests, "mark as done" and the progress bar.
    Everything is saved in localStorage under one key, so it stays in this browser only. */
 (function () {
-  var KEY = 'storymode-cmt322-v1';
+  var progEl = document.getElementById('prog');
+  var KEY = (progEl && progEl.dataset.key) || 'storymode-cmt322-v1';
   var st;
   try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { st = {}; }
   ['quiz', 'scen', 'mock', 'weeks', 'cards'].forEach(function (k) { if (!st[k] || typeof st[k] !== 'object') { st[k] = {}; } });
