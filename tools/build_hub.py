@@ -427,8 +427,7 @@ PAGE = f'''<!DOCTYPE html>
   <div class="halo" data-loop><span class="orb big" aria-hidden="true"></span><span class="orbit" aria-hidden="true"><span class="sx"><span class="sy"><i class="dot"></i></span></span></span><span class="orbit two" aria-hidden="true"><span class="sx"><span class="sy"><i class="dot"></i></span></span></span></div>
 </div>
 <div class="wrap"><div class="stats">
-  <div><b>07</b><span>Subjects</span></div><div><b>07</b><span>Ready now</span></div><div><b>230</b><span>Flashcards</span></div>
-  <div><b>08</b><span>Subjects</span></div><div><b>08</b><span>Ready now</span></div><div><b>231</b><span>Flashcards</span></div>
+  <div><b>08</b><span>Subjects</span></div><div><b>08</b><span>Ready now</span></div><div><b>255</b><span>Flashcards</span></div>
 </div></div></section>
 
 <section class="s" id="method"><div class="wrap">
