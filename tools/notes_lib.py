@@ -71,7 +71,8 @@ def qa(q, a, n):
     return (f'<details class="qa"><summary><span class="qn">{n}</span>{q}</summary><div class="ans">{a}</div></details>')
 
 
-def week(n, label, title, blurb, psn_html, mm_svg, visuals, terms_html, boss, unit='Topic'):
+def week(n, label, title, blurb, psn_html, mm_svg, visuals, terms_html, boss, unit='Topic', mid='', end=''):
+    """mid goes between the terms and the boss fight (quick check, scenario); end goes after it (mock test, done button)."""
     return f'''
 <section id="week-{n}" class="week w{n}">
   <div class="week-head"><span class="wk">{unit} {n}</span><h2>{title}</h2><p class="blurb">{blurb}</p></div>
@@ -80,8 +81,8 @@ def week(n, label, title, blurb, psn_html, mm_svg, visuals, terms_html, boss, un
   <div class="mm-wrap" tabindex="0" role="group" aria-label="Scrollable mind map"><p class="hint">Swipe sideways to see the whole map</p>{mm_svg}</div>
   {visuals}
   <h3>Terms to know</h3>
-  {terms_html}
+  {terms_html}{mid}
   <h3>Boss fight</h3>
   <p class="small">Tap a question to reveal the model answer. Try it in your head first.</p>
-  {boss}
+  {boss}{end}
 </section>'''

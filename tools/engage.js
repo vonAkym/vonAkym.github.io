@@ -1,7 +1,8 @@
-/* CMT322 engagement: quick checks, scenarios, mock tests, "mark as done" and the progress bar.
+/* Engagement (CMT322, CST435): quick checks, scenarios, mock tests, "mark as done" and the progress bar.
    Everything is saved in localStorage under one key, so it stays in this browser only. */
 (function () {
-  var KEY = 'storymode-cmt322-v1';
+  var progEl = document.getElementById('prog');
+  var KEY = (progEl && progEl.dataset.key) || 'storymode-cmt322-v1';
   var st;
   try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { st = {}; }
   ['quiz', 'scen', 'mock', 'weeks', 'cards'].forEach(function (k) { if (!st[k] || typeof st[k] !== 'object') { st[k] = {}; } });
