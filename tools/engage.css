@@ -1,0 +1,79 @@
+/* ---- CMT322 engagement: quick checks, scenarios, mock tests, progress ---- */
+:root { --ok: #1f7a43; --no: #c93a32; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ok: #6fd68f; --no: #ff7a6e; } }
+:root[data-theme="dark"] { --ok: #6fd68f; --no: #ff7a6e; }
+
+.week, .band, .bigp { scroll-margin-top: 96px; }
+
+/* progress bar */
+.prog { position: sticky; top: 0; z-index: 20; margin: 0 auto; padding: 8px 14px 6px; background: color-mix(in srgb, var(--paper) 92%, transparent); border-bottom: 1px solid var(--line); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.prog .row { display: flex; align-items: center; gap: 10px; max-width: 1100px; margin: 0 auto; }
+.prog .pct { font: 700 1rem var(--display); min-width: 3.2em; color: var(--brand); }
+.prog .bar { flex: 1; height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.prog .bar i { display: block; height: 100%; width: 100%; background: var(--brand); transform: scaleX(0); transform-origin: left center; transition: transform .4s cubic-bezier(.23, 1, .32, 1); }
+.prog .stats { max-width: 1100px; margin: 4px auto 0; font: 500 .74rem/1.4 var(--mono); color: var(--muted); }
+.prog .stats span { color: var(--ink); font-weight: 600; }
+.prog .reset { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: 500 .8rem var(--mono); cursor: pointer; }
+
+/* shared option buttons */
+.quiz, .scen, .mock { display: grid; gap: 12px; margin: 8px 0 16px; }
+.qq, .scen, .mock { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.qq { border-left: 5px solid var(--c); }
+.qt, .prompt { margin: 0 0 8px; font-weight: 600; }
+.qn { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 8px; border-radius: 50%; background: var(--c); color: var(--on); font: 600 .78rem var(--mono); vertical-align: 1px; }
+.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 8px; }
+.opt { min-height: 44px; padding: 8px 12px; text-align: left; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: inherit; font-size: .93rem; line-height: 1.35; cursor: pointer; }
+.opt:disabled { cursor: default; }
+.opt.right { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 16%, var(--card)); font-weight: 600; }
+.opt.right::before { content: "\2713  "; color: var(--ok); }
+.opt.wrong { border-color: var(--no); background: color-mix(in srgb, var(--no) 12%, var(--card)); }
+.opt.wrong::before { content: "\2717  "; color: var(--no); }
+.opt:disabled:not(.right):not(.wrong) { opacity: .7; }
+.why, .fb { margin: 8px 0 0; font-size: .92rem; line-height: 1.45; }
+.why { padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--c) 10%, var(--card)); }
+.qscore, .mres { margin: 0; font: 500 .9rem var(--mono); color: var(--ct); }
+.qagain, .msubmit, .mretry { justify-self: start; min-height: 44px; padding: 0 18px; border-radius: 10px; border: 2px solid var(--c); background: var(--c); color: var(--on); font: 600 .95rem var(--body, inherit); cursor: pointer; }
+.qagain, .mretry { background: transparent; color: var(--ct); }
+
+/* scenarios */
+.scen { border-top: 5px solid var(--c); }
+.scen .setup { margin: 0; font-size: 1rem; }
+.scen .step { padding-top: 10px; border-top: 1px dashed var(--line); }
+.scen .end { margin: 0; padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, var(--ok) 12%, var(--card)); }
+.scen .end b { color: var(--ok); }
+.note-own { margin: 0; color: var(--muted); }
+
+/* mock tests */
+.mock { border-top: 5px solid var(--c); }
+.mq { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.mqi fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.mqi legend { padding: 0; margin-bottom: 6px; font-weight: 600; }
+.mo { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 10px; margin-top: 6px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); cursor: pointer; font-size: .93rem; }
+.mo input { width: 18px; height: 18px; flex: none; accent-color: var(--c); }
+.mo:has(input:focus-visible) { outline: 3px solid var(--brand); outline-offset: 2px; }
+.mo.right { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 16%, var(--card)); font-weight: 600; }
+.mo.wrong { border-color: var(--no); background: color-mix(in srgb, var(--no) 12%, var(--card)); }
+.mbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+
+/* mark week done */
+.done-row { margin-top: 18px; display: flex; justify-content: flex-end; }
+.done { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 16px; border-radius: 12px; border: 2px solid var(--c); background: var(--card); color: var(--ct); font: 600 .95rem inherit; cursor: pointer; }
+.done .box { width: 20px; height: 20px; border-radius: 6px; border: 2px solid var(--c); display: grid; place-items: center; }
+.done[aria-pressed="true"] { background: var(--c); color: var(--on); }
+.done[aria-pressed="true"] .box { border-color: var(--on); }
+.done[aria-pressed="true"] .box::after { content: "\2713"; font-size: .85rem; line-height: 1; }
+
+/* flashcards with "I know this" */
+.fc { display: flex; flex-direction: column; gap: 6px; }
+.fc .card { flex: 1; }
+.known { align-self: flex-start; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--muted); font: 500 .82rem var(--mono); cursor: pointer; }
+.known[aria-pressed="true"] { border-color: var(--ok); color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, var(--card)); }
+.known[aria-pressed="true"]::before { content: "\2713  "; }
+
+h3.part { margin-top: 28px; padding: 8px 12px; border-radius: 10px; background: color-mix(in srgb, var(--c) 14%, var(--card)); color: var(--ct); }
+h3.part small { font: 500 .78rem var(--mono); color: var(--muted); }
+
+@media (hover: hover) and (pointer: fine) {
+  .opt:not(:disabled):hover, .mo:hover, .known:hover, .done:hover, .prog .reset:hover { border-color: var(--c, var(--brand)); }
+}
+@media (prefers-reduced-motion: reduce) { .prog .bar i { transition: none; } }

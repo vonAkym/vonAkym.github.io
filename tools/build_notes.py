@@ -3,7 +3,9 @@
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)  # repo root (the folder that GitHub Pages serves)
-import html, json
+import html, json, sys
+sys.path.insert(0, HERE)
+from cmt322_engage import quiz, scenario, mock, done_button, progress_bar
 
 E = html.escape
 
@@ -144,7 +146,7 @@ def qa(q, a, n):
 
 # week key -> (label, accent class). Weeks 6 to 8 are not in the owner's lecture folder.
 META = {1: ('Week 1', 'w1'), 2: ('Week 2', 'w2'), 3: ('Week 3', 'w3'), 4: ('Week 4', 'w4'), 5: ('Week 5', 'w5'),
-        9: ('Week 9', 'w6'), 10: ('Week 10 · Mon', 'w7'), '10-tue': ('Week 10 · Tue', 'w8')}
+        9: ('Week 9', 'w6'), 10: ('Week 10', 'w7')}
 
 def week(n, title, accent_cls, blurb, psn_html, visuals, terms_html, boss):
     return f'''
@@ -156,9 +158,13 @@ def week(n, title, accent_cls, blurb, psn_html, visuals, terms_html, boss):
   {visuals}
   <h3>Terms to know</h3>
   {terms_html}
+  {quiz(n)}
+  {scenario(n)}
   <h3>Boss fight</h3>
   <p class="small">Tap a question to reveal the model answer. Try it in your head first.</p>
   {boss}
+  {mock(n, META[n][0])}
+  {done_button(n, META[n][0])}
 </section>'''
 
 # ---------------------------------------------------------------- week 1
@@ -460,9 +466,9 @@ MAPS[10] = mindmap('Server-side tech',
      ('Routing', ['Match a URL to a controller', '/user/{id} gets /user/123']),
      ('Architecture', ['Monolith: one unit (PHP)', 'Microservices: small services', 'Amazon, Netflix, Uber']),
      ('Middleware', ['Gatekeeper before controller', 'Authentication, logging', 'Data validation'])],
-    'Mind map of Week 10 Monday: server-side technology, frameworks, MVC, routing, architectures and middleware')
+    'Mind map of Week 10 Part 1: server-side technology, frameworks, MVC, routing, architectures and middleware')
 
-MAPS['10-tue'] = mindmap('Session management',
+MAP10_SESSION = mindmap('Session management',
     [('Why sessions?', ['HTTP is connectionless', 'HTTP is stateless: no memory', 'E-commerce needs memory']),
      ('3 functions', ['Store preferences', 'Maintain virtual lists (cart)', 'Track pages and their order']),
      ('Session object', ['Stored on the server', 'Key-value pairs per user', 'ASP.NET Session["Name"]', 'PHP $_SESSION, serialize()'])],
@@ -470,7 +476,7 @@ MAPS['10-tue'] = mindmap('Session management',
      ('Hidden form fields', ['Invisible input in a form', 'Sent as a request parameter']),
      ('Cookies', ['Name-value text file', 'Sent in HTTP response header', 'Browser sends it back', 'Yahoo: 32 million accounts']),
      ('Token-based auth', ['Login, server issues token', 'JWT (signed) or opaque', 'Header: Bearer <token>', 'Middleware verifies each call'])],
-    'Mind map of Week 10 Tuesday: why sessions are needed, their functions and the five techniques')
+    'Mind map of Week 10 Part 2: why sessions are needed, their functions and the five techniques')
 
 def tbl(head, rows, cls=''):
     c = f' class="{cls}"' if cls else ''
@@ -675,6 +681,7 @@ w10_cm = tbl(['', 'Controller', 'Middleware'], [
 ])
 
 w10_visual = f'''
+  <h3 class="part">Part 1 · Server-side technologies <small>(Monday lecture)</small></h3>
   <h3>What server-side technology does</h3>
   {three([('Process requests', 'Take what the user sent, e.g. a login form.'), ('Manage databases', 'Query and update the stored data.'), ('Generate responses', 'Send back a page or data for the client.')])}
   <h3>Client-side vs server-side</h3>
@@ -772,6 +779,11 @@ $object = unserialize($_SESSION['sample']);     // retrieve</code></pre>
   <li><b>A multi-step form:</b> hidden form fields carry earlier steps' values to the next request.</li>
   <li>So in practice: a <b>combination</b>.</li></ul>'''
 
+W10_PART2 = f'''
+  <h3 class="part">Part 2 · Session management <small>(Tuesday lecture)</small></h3>
+  <div class="mm-wrap" tabindex="0" role="group" aria-label="Scrollable mind map"><p class="hint">Swipe sideways to see the whole map</p>{MAP10_SESSION}</div>
+  {w10t_visual}'''
+
 w10t_terms = terms([
     ('Connectionless', 'HTTP keeps no dedicated connection between requests.'),
     ('Stateless', 'HTTP has no memory: each request is new to the server.'),
@@ -787,19 +799,19 @@ w10t_terms = terms([
 ])
 
 w10t_boss = qa('Why can\'t a shopping cart on Shopee work with plain HTTP alone? Name the two properties and the three session functions that fix it.',
- '''<p>HTTP is <b>connectionless</b> and <b>stateless</b>: after each request the server forgets the user, so the cart would be empty on the next page. A session fixes it by <b>storing preferences</b>, <b>maintaining virtual lists</b> (the cart) and <b>tracking the pages visited and their order</b>.</p>''', 1) + \
- qa('Pick a technique: (a) the Uber-style microservices app from Monday, (b) a small PHP blog\'s admin login, (c) a Java site where the user has switched cookies off, (d) a three-page sign-up form.',
+ '''<p>HTTP is <b>connectionless</b> and <b>stateless</b>: after each request the server forgets the user, so the cart would be empty on the next page. A session fixes it by <b>storing preferences</b>, <b>maintaining virtual lists</b> (the cart) and <b>tracking the pages visited and their order</b>.</p>''', 5) + \
+ qa('Pick a technique: (a) the Uber-style microservices app from Part 1, (b) a small PHP blog\'s admin login, (c) a Java site where the user has switched cookies off, (d) a three-page sign-up form.',
  '''<p class="small">My reasoning, using the slides' "when to use" and "when to avoid" lists.</p>
 <ul><li><b>(a) Token-based (JWT).</b> Microservices need statelessness; middleware in each service verifies the token.</li>
 <li><b>(b) PHP session object.</b> Small project, simplicity matters.</li>
 <li><b>(c) URL rewriting.</b> Java adds <code>;jsessionid=...</code> when cookies are not supported.</li>
-<li><b>(d) Hidden form fields</b> carry page 1 and 2 values to page 3 (or a session object).</li></ul>''', 2) + \
+<li><b>(d) Hidden form fields</b> carry page 1 and 2 values to page 3 (or a session object).</li></ul>''', 6) + \
  qa('Give two advantages and two disadvantages of cookies, and the famous attack.',
  '''<ul><li><b>Advantages:</b> easy session tracking by exchanging a session ID; little effort since only the ID is sent; track visits in server logs; trace the same client-browser pair.</li>
 <li><b>Disadvantages:</b> users can switch cookies off; stored data is a target for hackers.</li>
-<li><b>Case:</b> Yahoo! (reported 2017): 32 million accounts accessed with a cookie-based attack in 2015 and 2016.</li></ul>''', 3) + \
+<li><b>Case:</b> Yahoo! (reported 2017): 32 million accounts accessed with a cookie-based attack in 2015 and 2016.</li></ul>''', 7) + \
  qa('Why can\'t a resource server make an authorisation decision from an opaque token, when it can from a JWT?',
- '''<p>An opaque token is just a random unique string: it carries <b>no identifiable user information</b>. A JWT is signed JSON that <b>carries</b> information, so the server can check the signature and read it.</p>''', 4)
+ '''<p>An opaque token is just a random unique string: it carries <b>no identifiable user information</b>. A JWT is signed JSON that <b>carries</b> information, so the server can check the signature and read it.</p>''', 8)
 
 # ---------------------------------------------------------------- story cards, cheat sheet, flashcards
 story = [
@@ -815,10 +827,8 @@ story = [
   'Design goals, quality attributes, interaction principles, interface workflow.', 'It has to reach users over a network. (Weeks 6 to 8 are not in your files.)'),
  (9, 'Get it across the network', 'A design is useless until it travels between very different computers.',
   'Protocols: TCP/IP layers, TCP vs UDP, HTTP and HTTPS, and markup languages (HTML, XHTML, XML).', 'HTTP only moves documents. Dynamic sites need code on the server.'),
- (10, 'Put logic on the server', 'Static pages cannot do online ordering, and raw server code gets messy.',
-  'Server-side tech, frameworks, MVC, routing, microservices and middleware.', 'HTTP is stateless: the server forgets you after every request.'),
- ('10-tue', 'Make the server remember', 'Stateless HTTP empties your cart on every page.',
-  'Session management: session object, URL rewriting, hidden fields, cookies, tokens.', 'Which technique, or which combination? The slides leave it open.'),
+ (10, 'Put logic on the server, then make it remember', 'Static pages cannot do online ordering, and HTTP forgets you after every request.',
+  'Server-side tech (frameworks, MVC, routing, middleware), then session management (session object, URL rewriting, hidden fields, cookies, tokens).', 'Which session technique, or which combination? The slides leave it open.'),
 ]
 story_html = '<ol class="story">' + ''.join(
     f'<li class="{META[n][1]}"><a href="#week-{n}"><span class="wk">{META[n][0]}</span><h3>{t}</h3>'
@@ -886,11 +896,12 @@ cards = [
  ('Token workflow', 'Login, server issues token (JWT or opaque), client stores it, sends Bearer token, middleware verifies.'),
 ]
 cards_html = '<div class="cards" id="cards">' + ''.join(
-    f'<button class="card" type="button" aria-pressed="false"><span class="front">{q}</span><span class="back">{a}</span></button>' for q, a in cards) + '</div>'
+    f'<div class="fc"><button class="card" type="button" aria-pressed="false"><span class="front">{q}</span><span class="back">{a}</span></button>'
+    f'<button class="known" type="button" data-card="c{i + 1}" aria-pressed="false">I know this</button></div>' for i, (q, a) in enumerate(cards)) + '</div>'
 
 # ---------------------------------------------------------------- page
-CSS = open(os.path.join(HERE, 'style.css')).read() + open(os.path.join(HERE, 'bigp.css')).read()
-JS = open(os.path.join(HERE, 'script.js')).read()
+CSS = open(os.path.join(HERE, 'style.css')).read() + open(os.path.join(HERE, 'bigp.css')).read() + open(os.path.join(HERE, 'engage.css')).read()
+JS = open(os.path.join(HERE, 'script.js')).read() + open(os.path.join(HERE, 'engage.js')).read()
 
 weeks_html = ''.join([
     week(1, 'Why Web Engineering exists', 'w1', 'Chaos meets discipline.',
@@ -911,12 +922,9 @@ weeks_html = ''.join([
     week(9, 'Technologies for Web Applications I', 'w6', 'How the app reaches the user: protocols, HTTP and markup.',
          psn('A designed app must travel between very different computers. How do they agree on how to talk?', 'Protocols: the TCP/IP layers, TCP or UDP, HTTP and HTTPS, and markup languages for the pages and data.', 'HTTP only moves documents. A dynamic site like online ordering needs code running on the server.'),
          w9_visual, w9_terms, w9_boss),
-    week(10, 'Server-side technologies', 'w7', 'Monday: logic, data and structure on the server.',
-         psn('Static pages cannot handle logins or orders, and server code written from scratch gets messy.', 'Server-side technology with frameworks: MVC, routing, middleware, and a monolith or microservices architecture.', 'HTTP is stateless: after each request the server forgets who you are.'),
-         w10_visual, w10_terms, w10_boss),
-    week('10-tue', 'Session management', 'w8', 'Tuesday: make a forgetful protocol remember the user.',
-         psn('HTTP is connectionless and stateless, so a cart or a login is lost on the next page.', 'Session management: session object, URL rewriting, hidden form fields, cookies, token-based authentication.', 'Which one to choose, or a combination? And cookies can be attacked.'),
-         w10t_visual, w10t_terms, w10t_boss),
+    week(10, 'Technologies for Web Applications II', 'w7', 'Put the logic on the server, then make it remember the user.',
+         psn('Static pages cannot handle logins or orders, and HTTP forgets the user after every request.', 'Part 1: server-side technology with frameworks, MVC, routing and middleware. Part 2: session management with session objects, URL rewriting, hidden fields, cookies and tokens.', 'Which session technique, or which combination? And cookies can be attacked.'),
+         w10_visual + W10_PART2, w10_terms + w10t_terms, w10_boss + w10t_boss),
 ])
 
 nav = '<a class="wx" href="#big-picture">Big picture</a>' + ''.join(f'<a class="{c}" href="#week-{n}">{l}</a>' for n, (l, c) in META.items()) + '<a class="wx" href="#cheat-sheet">Cheat sheet</a><a class="wx" href="#drill">Flashcards</a>'
@@ -943,24 +951,24 @@ PAGE = f'''<!DOCTYPE html>
   <img class="subj" src="../assets/subjects/cmt322.svg" width="96" height="96" alt="">
   <p class="eyebrow">Web Engineering and Technologies · Test notes</p>
   <h1>Weeks 1 to 5, 9 and 10, as one story</h1>
-  <p class="lead">Every week exists because the week before it wasn't enough. Read it as <b>problem, solution, new problem</b>, and the facts hang together.</p>
+  <p class="lead">Every week exists because the week before it wasn't enough. Read it as <b>problem, solution, new problem</b>, and the facts hang together. Every week ends with a <b>quick check</b>, a <b>"You're the engineer"</b> scenario, boss-fight questions and a <b>mock test</b>; your progress is saved in this browser.</p>
   <nav class="jump" aria-label="Jump to a section">{nav}</nav>
 </header>
+{progress_bar()}
 <main>
 
 <section id="big-picture" class="bigp wx">
   <h2 class="sec">Big picture: read this first</h2>
   <p class="headsup"><b>One question runs through the whole subject:</b> how do you build a web application so that it does not fail? Week 1 shows why web projects fail and what Web Engineering promises. Weeks 2 and 3 decide what to build and protect the plan. Weeks 4 and 5 turn the plan into models and then into a design people can use. Weeks 9 and 10 build it: protocols carry it across the network, the server runs its logic, and sessions make it remember the user. (Weeks 6 to 8 are not in your lecture folder.)</p>
   <h3>The chain: each week fixes a gap the last one left</h3>
-  <ol class="chain c8">
+  <ol class="chain c7">
     <li class="w1"><span class="tn">Week 1</span><b>Why Web Engineering exists</b><span class="kw">Ad-hoc builds fail; the four solutions; web vs desktop; front-end and back-end</span><span class="bridge">But a discipline does not say what to build &hellip;</span></li>
     <li class="w2"><span class="tn">Week 2</span><b>Requirements Engineering</b><span class="kw">Stakeholders; elicit, document, validate and verify, manage; Agile</span><span class="bridge">But even right requirements can be derailed &hellip;</span></li>
     <li class="w3"><span class="tn">Week 3</span><b>Managing Risks</b><span class="kw">Identify, analyse (P x I), plan, monitor; avoid, mitigate, transfer, accept</span><span class="bridge">But it is all still written in words &hellip;</span></li>
     <li class="w4"><span class="tn">Week 4</span><b>Modelling</b><span class="kw">User, class, use case and sequence diagrams; prototype; process model</span><span class="bridge">But models do not show how it feels to use &hellip;</span></li>
     <li class="w5"><span class="tn">Week 5</span><b>Web application design</b><span class="kw">Design goals, quality attributes, interaction design, interface workflow</span><span class="bridge">But it still has to reach users over a network &hellip; <small>(Weeks 6 to 8 not in your files)</small></span></li>
     <li class="w6"><span class="tn">Week 9</span><b>Technologies I</b><span class="kw">Protocols (SST); TCP/IP layers; TCP vs UDP; HTTP vs HTTPS; HTML, XHTML, XML</span><span class="bridge">But HTTP only moves documents &hellip;</span></li>
-    <li class="w7"><span class="tn">Week 10 · Mon</span><b>Server-side technologies</b><span class="kw">Client vs server; frameworks; MVC; routing; monolith vs microservices; middleware</span><span class="bridge">But HTTP forgets the user after every request &hellip;</span></li>
-    <li class="w8"><span class="tn">Week 10 · Tue</span><b>Session management</b><span class="kw">Session object, URL rewriting, hidden fields, cookies, token-based authentication</span><span class="bridge">Open question: which technique, or a combination?</span></li>
+    <li class="w7"><span class="tn">Week 10</span><b>Server side and sessions</b><span class="kw">Frameworks; MVC; routing; microservices; middleware; session object, URL rewriting, hidden fields, cookies, tokens</span><span class="bridge">Open question: which session technique, or a combination?</span></li>
   </ol>
 
   <h3>How Week 1 connects to Week 10</h3>
@@ -974,8 +982,8 @@ PAGE = f'''<!DOCTYPE html>
     <tr><td>Iterative and continuous auditing</td><td><b>Week 2</b> (requirements management, Agile), <b>Week 4</b> (increments, prototype), <b>Week 5</b> (refine layout and screens).</td></tr>
     <tr><td>Front-end skills: interaction design, UI design</td><td><b>Week 5</b>: interaction design principles and the interface design workflow.</td></tr>
     <tr><td>Quality, maintainability, scalability</td><td><b>Week 5</b> (quality attributes), <b>Week 3</b> (protect the quality of the application), <b>Week 10</b> (MVC keeps code maintainable; microservices scale).</td></tr>
-    <tr><td>Back-end skills: logic programming, accessing the database</td><td><b>Week 10 Monday</b>: server-side technology, the request cycle, MVC's Model talking to the database.</td></tr>
-    <tr><td>Back-end skill: implementing security; the security trait</td><td><b>Week 9</b> (HTTPS), <b>Week 10 Monday</b> (authentication middleware), <b>Week 10 Tuesday</b> (sessions, cookies, tokens).</td></tr>
+    <tr><td>Back-end skills: logic programming, accessing the database</td><td><b>Week 10</b>: server-side technology, the request cycle, MVC's Model talking to the database.</td></tr>
+    <tr><td>Back-end skill: implementing security; the security trait</td><td><b>Week 9</b> (HTTPS), <b>Week 10</b> (authentication middleware, sessions, cookies, tokens).</td></tr>
     <tr><td>Network intensiveness trait</td><td><b>Week 9</b>: protocols and the TCP/IP layers.</td></tr>
     <tr><td>Web 1.0 static pages vs Web 2.0 dynamic content</td><td><b>Week 9</b>: static vs dynamic sites, HTML vs DHTML.</td></tr></tbody></table></div>
 
@@ -991,14 +999,14 @@ PAGE = f'''<!DOCTYPE html>
 
   <h3>Five threads that run through every week</h3>
   <p class="small">These links are my own summary of the slides, to show how the weeks connect. They are not slide text.</p>
-  <div class="tbl-wrap"><table><thead><tr><th>Thread</th><th class="t1">Week 1</th><th class="t2">Week 2</th><th class="t3">Week 3</th><th class="t4">Week 4</th><th class="t5">Week 5</th><th class="t6">Week 9</th><th class="t7">Week 10 · Mon</th><th class="t8">Week 10 · Tue</th></tr></thead><tbody>
-    <tr><th>Process instead of improvisation</th><td>Informality, urgency and intuition replaced by systematic, phased work</td><td>Elicit, document, validate, manage</td><td>Identify, analyse, plan, monitor</td><td>Communication, planning, modelling, construction, deployment</td><td>A seven-step interface design workflow</td><td>Protocols are agreed rules: syntax, semantics, timing</td><td>A framework gives a standard structure (MVC) instead of raw code</td><td>A fixed token workflow: login, issue, store, send, verify</td></tr>
-    <tr><th>Expect change</th><td>Iterative, continuous auditing</td><td>Requirements keep changing; Agile</td><td>Changing requirements are a project-scope risk</td><td>The prototype changes before the final interface</td><td>Refine layout and screens using aesthetic input</td><td>Old standards (XHTML, XML) still have to be maintained</td><td>New microservices can be added without disrupting others</td><td>Pick the technique that fits the architecture</td></tr>
-    <tr><th>Keep the user in view</th><td>Front-end work: user flows, UI, features designed around user needs</td><td>Stakeholders; "That's not what I asked for"</td><td>Client expectations are hit by scope risks</td><td>User diagram: roles and access rights</td><td>User tasks; efficiency means the user's efficiency</td><td>Dynamic sites respond to the user's request at runtime</td><td>The client side handles the UI and interactivity</td><td>Remember preferences, the cart and the pages visited</td></tr>
-    <tr><th>Catch problems early</th><td>Minimise risks</td><td>Validation and verification</td><td>Prioritise by risk score, High and Critical first</td><td>Models and a prototype show it before it is built</td><td>Start from a rough prototype</td><td>TCP error-checks and resends lost packets</td><td>Middleware validates inputs before processing</td><td>Middleware verifies the token on every request</td></tr>
-    <tr><th>Quality as the goal</th><td>Aim: quality, maintainability, scalability</td><td>Low user acceptance if requirements fail</td><td>Protect timeline, budget and application quality</td><td>Models make the intended quality explicit first (the class diagram guides the database)</td><td>Quality attributes and design goals</td><td>HTTPS encrypts data</td><td>MVC is organised and maintainable; microservices scale</td><td>Cookies are an attack point (Yahoo!)</td></tr></tbody></table></div>
+  <div class="tbl-wrap"><table><thead><tr><th>Thread</th><th class="t1">Week 1</th><th class="t2">Week 2</th><th class="t3">Week 3</th><th class="t4">Week 4</th><th class="t5">Week 5</th><th class="t6">Week 9</th><th class="t7">Week 10</th></tr></thead><tbody>
+    <tr><th>Process instead of improvisation</th><td>Informality, urgency and intuition replaced by systematic, phased work</td><td>Elicit, document, validate, manage</td><td>Identify, analyse, plan, monitor</td><td>Communication, planning, modelling, construction, deployment</td><td>A seven-step interface design workflow</td><td>Protocols are agreed rules: syntax, semantics, timing</td><td>Frameworks give a standard structure (MVC); tokens follow a fixed workflow: login, issue, store, send, verify</td></tr>
+    <tr><th>Expect change</th><td>Iterative, continuous auditing</td><td>Requirements keep changing; Agile</td><td>Changing requirements are a project-scope risk</td><td>The prototype changes before the final interface</td><td>Refine layout and screens using aesthetic input</td><td>Old standards (XHTML, XML) still have to be maintained</td><td>New microservices can be added without disrupting others; pick the session technique that fits the architecture</td></tr>
+    <tr><th>Keep the user in view</th><td>Front-end work: user flows, UI, features designed around user needs</td><td>Stakeholders; "That's not what I asked for"</td><td>Client expectations are hit by scope risks</td><td>User diagram: roles and access rights</td><td>User tasks; efficiency means the user's efficiency</td><td>Dynamic sites respond to the user's request at runtime</td><td>The client side handles the UI; sessions remember preferences, the cart and the pages visited</td></tr>
+    <tr><th>Catch problems early</th><td>Minimise risks</td><td>Validation and verification</td><td>Prioritise by risk score, High and Critical first</td><td>Models and a prototype show it before it is built</td><td>Start from a rough prototype</td><td>TCP error-checks and resends lost packets</td><td>Middleware validates inputs and verifies the token on every request</td></tr>
+    <tr><th>Quality as the goal</th><td>Aim: quality, maintainability, scalability</td><td>Low user acceptance if requirements fail</td><td>Protect timeline, budget and application quality</td><td>Models make the intended quality explicit first (the class diagram guides the database)</td><td>Quality attributes and design goals</td><td>HTTPS encrypts data</td><td>MVC is maintainable and microservices scale, but cookies are an attack point (Yahoo!)</td></tr></tbody></table></div>
 
-  <h3>If you remember only eight sentences</h3>
+  <h3>If you remember only seven sentences</h3>
   <ol class="five">
     <li><b>Week 1:</b> ad-hoc web projects fail (84% miss their objectives), so Web Engineering adds scientific, engineering and management discipline.</li>
     <li><b>Week 2:</b> agree what to build: elicit, document, validate and verify, manage change, and use Agile because change is constant.</li>
@@ -1006,8 +1014,7 @@ PAGE = f'''<!DOCTYPE html>
     <li><b>Week 4:</b> replace ambiguous words with models: user, class, use case, sequence diagrams and a prototype.</li>
     <li><b>Week 5:</b> turn the models into a usable design: goals, quality attributes, three interaction questions and an interface workflow.</li>
     <li><b>Week 9:</b> protocols carry it across the network: four TCP/IP layers, TCP (reliable) or UDP (fast), and HTTP or encrypted HTTPS carrying HTML, XHTML or XML.</li>
-    <li><b>Week 10 Monday:</b> the server runs the logic: frameworks with MVC, routing and middleware, built as a monolith or as microservices.</li>
-    <li><b>Week 10 Tuesday:</b> HTTP is stateless, so sessions remember the user: session object, URL rewriting, hidden fields, cookies or tokens.</li>
+    <li><b>Week 10:</b> the server runs the logic (frameworks with MVC, routing and middleware, as a monolith or microservices), and because HTTP is stateless, sessions remember the user: session object, URL rewriting, hidden fields, cookies or tokens.</li>
   </ol>
 </section>
 
@@ -1026,11 +1033,11 @@ PAGE = f'''<!DOCTYPE html>
 </section>
 <section id="drill" class="band wx">
   <h2 class="sec">Flashcards</h2>
-  <p class="small">Tap a card to flip it. Say the answer out loud before you flip.</p>
+  <p class="small">Tap a card to flip it. Say the answer out loud before you flip. Press <b>I know this</b> when you have it, and it counts on the progress bar.</p>
   {cards_html}
 </section>
 </main>
-<footer class="foot"><p>Built from your Week 1 to 5, Week 9 and Week 10 (Monday and Tuesday) lecture slides. Pictures in Weeks 1 to 5 are cropped from those slides; Weeks 9 and 10 use redrawn diagrams only. Weeks 6 to 8 are not in your lecture folder, so they are not covered.</p></footer>
+<footer class="foot"><p>Built from your Week 1 to 5, Week 9 and Week 10 (Monday and Tuesday lectures, shown as one week) slides. Pictures in Weeks 1 to 5 are cropped from those slides; Weeks 9 and 10 use redrawn diagrams only. Weeks 6 to 8 are not in your lecture folder, so they are not covered.</p></footer>
 <dialog id="lightbox" aria-label="Enlarged picture"><button type="button" class="close" aria-label="Close">Close</button><img alt=""></dialog>
 <script>
 {JS}
