@@ -18,7 +18,7 @@ Python 3 only, no packages needed.
 | File | Used by | Purpose |
 |---|---|---|
 | `build_hub.py` | hub | Hub page: its own CSS and JS are inside the script |
-| `build_notes.py` | CMT322 | CMT322 notes page (contains its own content and mind-map helper) |
+| `build_notes.py` | CMT322 | CMT322 notes page, Weeks 1 to 5, 9 and 10 (contains its own content and mind-map helper) |
 | `build_cst435.py` | CST435 | CST435 notes page (content for all five topics) |
 | `build_cmt323.py` | CMT323 | CMT323 notes page (Weeks 1 to 3) with its own small SVG helpers |
 | `build_cpc357.py` | CPC357 | CPC357 notes page (Topics 1 to 5, Project). Same helpers and CSS as CAT402 |

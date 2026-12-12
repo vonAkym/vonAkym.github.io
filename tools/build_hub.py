@@ -15,7 +15,7 @@ GH = '<path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1
 
 subjects = [
  dict(n='0001', code='CMT322', title='Web Engineering and Technologies', hue='#3cc4c6', ready=True, href='cmt322/',
-      text='Five weeks told as one story: from chaotic projects to a design people can use.'),
+      text='Seven weeks told as one story: from chaotic projects to a usable design, then protocols, servers and sessions.'),
  dict(n='0002', code='CPC357', title='IoT Architecture and Smart Applications', hue='#f0b429', ready=True, href='cpc357/',
       text='Five topics told as one story: from the IoT system map to sensors, circuits, networks and the cloud.'),
  dict(n='0003', code='CST435', title='Parallel and cloud computing', hue='#ff7a6e', ready=True, href='cst435/',
@@ -41,7 +41,8 @@ cards = ''.join(card(s) for s in subjects)
 
 weeks = [('01', 'Why Web Engineering exists', 'Chaos meets discipline'), ('02', 'Requirements Engineering', 'Agree on the right thing'),
          ('03', 'Managing Risks', 'Find what could go wrong'), ('04', 'Modelling Web Applications', 'Replace words with pictures'),
-         ('05', 'Web Application Design', 'Make it usable')]
+         ('05', 'Web Application Design', 'Make it usable'), ('09', 'Technologies for Web Applications I', 'Protocols, HTTP and markup'),
+         ('10', 'Server-side technologies', 'Monday: MVC, routing, middleware'), ('10', 'Session management', 'Tuesday: make HTTP remember', '10-tue')]
 topics = [('01', 'Parallel and distributed computing', 'Why one core stalled'), ('02', 'Cloud computing', 'Rent computing like electricity'),
           ('03', 'Parallel architecture', 'What is inside a parallel machine'), ('04', 'Parallel software', 'The burden moves to the programmer'),
           ('05', 'Communication', 'How processes talk')]
@@ -73,8 +74,8 @@ rows8 = ''.join(f'<li><a href="cat405/#week-{int(n)}"><span class="wn">Topic {n}
                 f'<span class="wa">{svg(ARROW, 20, 2)}</span></a></li>' for n, t, d in topics8)
 rows7 = ''.join(f'<li><a href="cpc357/#week-{int(n)}"><span class="wn">Topic {n}</span><span class="wt">{t}</span><span class="wd">{d}</span>'
                 f'<span class="wa">{svg(ARROW, 20, 2)}</span></a></li>' for n, t, d in topics7)
-rows = ''.join(f'<li><a href="cmt322/#week-{int(n)}"><span class="wn">Week {n}</span><span class="wt">{t}</span><span class="wd">{d}</span>'
-               f'<span class="wa">{svg(ARROW, 20, 2)}</span></a></li>' for n, t, d in weeks)
+rows = ''.join(f'<li><a href="cmt322/#week-{w[3] if len(w) > 3 else int(w[0])}"><span class="wn">Week {w[0]}</span><span class="wt">{w[1]}</span><span class="wd">{w[2]}</span>'
+               f'<span class="wa">{svg(ARROW, 20, 2)}</span></a></li>' for w in weeks)
 
 pillars = [('0001', 'Problem', 'Every topic starts with something that hurts: a failure, a gap, a question nobody could answer.', 'sphere'),
            ('0002', 'Fix', 'A concept arrives to solve it. You learn the idea together with the reason it exists.', 'pill'),
@@ -417,7 +418,7 @@ PAGE = f'''<!DOCTYPE html>
   <div class="halo" data-loop><span class="orb big" aria-hidden="true"></span><span class="orbit" aria-hidden="true"><span class="sx"><span class="sy"><i class="dot"></i></span></span></span><span class="orbit two" aria-hidden="true"><span class="sx"><span class="sy"><i class="dot"></i></span></span></span></div>
 </div>
 <div class="wrap"><div class="stats">
-  <div><b>07</b><span>Subjects</span></div><div><b>07</b><span>Ready now</span></div><div><b>192</b><span>Flashcards</span></div>
+  <div><b>07</b><span>Subjects</span></div><div><b>07</b><span>Ready now</span></div><div><b>206</b><span>Flashcards</span></div>
 </div></div></section>
 
 <section class="s" id="method"><div class="wrap">
@@ -436,7 +437,7 @@ PAGE = f'''<!DOCTYPE html>
 
 <section class="s" id="weeks"><div class="wrap">
   <p class="kicker">CMT322 · Web Engineering</p>
-  <h2>Five weeks, one chain.</h2>
+  <h2>Seven weeks, one chain.</h2>
   <p class="sub">Jump straight to a week. Each one starts from the problem the week before left behind.</p>
   <ul class="weeks">{rows}</ul>
 </div></section>

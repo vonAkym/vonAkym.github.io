@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the Weeks 1-5 study notes page (index.html) with inline SVG mind maps."""
+"""Builds the CMT322 study notes page (Weeks 1-5, 9 and 10) (index.html) with inline SVG mind maps."""
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)  # repo root (the folder that GitHub Pages serves)
@@ -142,10 +142,14 @@ def qa(q, a, n):
     return (f'<details class="qa"><summary><span class="qn">{n}</span>{q}</summary>'
             f'<div class="ans">{a}</div></details>')
 
+# week key -> (label, accent class). Weeks 6 to 8 are not in the owner's lecture folder.
+META = {1: ('Week 1', 'w1'), 2: ('Week 2', 'w2'), 3: ('Week 3', 'w3'), 4: ('Week 4', 'w4'), 5: ('Week 5', 'w5'),
+        9: ('Week 9', 'w6'), 10: ('Week 10 · Mon', 'w7'), '10-tue': ('Week 10 · Tue', 'w8')}
+
 def week(n, title, accent_cls, blurb, psn_html, visuals, terms_html, boss):
     return f'''
 <section id="week-{n}" class="week {accent_cls}">
-  <div class="week-head"><span class="wk">Week {n}</span><h2>{title}</h2><p class="blurb">{blurb}</p></div>
+  <div class="week-head"><span class="wk">{META[n][0]}</span><h2>{title}</h2><p class="blurb">{blurb}</p></div>
   {psn_html}
   <h3>Mind map</h3>
   <div class="mm-wrap" tabindex="0" role="group" aria-label="Scrollable mind map"><p class="hint">Swipe sideways to see the whole map</p>{MAPS[n]}</div>
@@ -436,6 +440,367 @@ w5_boss = qa('Interaction design must answer three questions. What goes wrong fo
 <tr><td>(b) Lost form data</td><td><b>Track State</b></td><td>Save the interaction state so they can return and resume</td></tr>
 <tr><td>(c) Icons differ</td><td><b>Consistency</b></td><td>Use the same controls, icons, colour and layout on every page</td></tr></tbody></table></div>''', 2)
 
+# ---------------------------------------------------------------- week 9
+MAPS[9] = mindmap('Web Technologies I',
+    [('Protocol = 3 elements', ['Syntax: names and formats', 'Semantics: messages, actions', 'Timing: order of events']),
+     ('8 key protocols', ['TCP/IP: packets and routing', 'HTTP/HTTPS: web pages', 'DNS: names to IP addresses', 'FTP, SMTP, IMAP/POP3', 'DHCP: hands out IP addresses', 'ICMP: ping and errors']),
+     ('TCP/IP: 4 layers', ['Application: HTTP, DNS, FTP', 'Transport: TCP, UDP (port)', 'Internet: IP, ICMP (logical)', 'Network Access (physical)'])],
+    [('TCP vs UDP', ['TCP: 3-way handshake first', 'TCP: reliable, ordered, slower', 'UDP: no handshake, faster', 'UDP: streaming, gaming, VoIP']),
+     ('HTTP', ['Made to move hypermedia', 'Any file type', 'Connect, request, send, close', 'Static vs dynamic sites']),
+     ('HTTPS', ['Encrypted; port 443 (HTTP 80)', 'Needs a CA-signed SSL cert', 'Needs domain validation']),
+     ('Markup languages', ['HTML: structure, static', 'DHTML: HTML+CSS+DOM+JS', 'XHTML: HTML with XML rules', 'XML: own tags, carries data'])],
+    'Mind map of Week 9: protocols, the TCP/IP layers, TCP and UDP, HTTP and HTTPS, and markup languages')
+
+MAPS[10] = mindmap('Server-side tech',
+    [('What the server does', ['Process user requests', 'Manage databases', 'Generate responses']),
+     ('Client vs server', ['Client: browser, UI', 'HTML, CSS, JavaScript', 'Server: logic, data, login', 'PHP, Python, Java, Node.js']),
+     ('Request cycle', ['1 Browser sends a request', '2 Server runs business logic', '3 Server queries the DB', '4 Server sends HTML or JSON'])],
+    [('Framework', ['Pre-written code and tools', 'The app\'s "skeleton"', 'Faster, structured, safer', 'Steeper learning curve']),
+     ('MVC', ['Model: data, DB access', 'View: what the user sees', 'Controller: the bridge', 'Used in Laravel, Django']),
+     ('Routing', ['Match a URL to a controller', '/user/{id} gets /user/123']),
+     ('Architecture', ['Monolith: one unit (PHP)', 'Microservices: small services', 'Amazon, Netflix, Uber']),
+     ('Middleware', ['Gatekeeper before controller', 'Authentication, logging', 'Data validation'])],
+    'Mind map of Week 10 Monday: server-side technology, frameworks, MVC, routing, architectures and middleware')
+
+MAPS['10-tue'] = mindmap('Session management',
+    [('Why sessions?', ['HTTP is connectionless', 'HTTP is stateless: no memory', 'E-commerce needs memory']),
+     ('3 functions', ['Store preferences', 'Maintain virtual lists (cart)', 'Track pages and their order']),
+     ('Session object', ['Stored on the server', 'Key-value pairs per user', 'ASP.NET Session["Name"]', 'PHP $_SESSION, serialize()'])],
+    [('URL rewriting', ['Session data in the URL', 'index.jsp;jsessionid=xyc', 'Friendly URLs, but messy']),
+     ('Hidden form fields', ['Invisible input in a form', 'Sent as a request parameter']),
+     ('Cookies', ['Name-value text file', 'Sent in HTTP response header', 'Browser sends it back', 'Yahoo: 32 million accounts']),
+     ('Token-based auth', ['Login, server issues token', 'JWT (signed) or opaque', 'Header: Bearer <token>', 'Middleware verifies each call'])],
+    'Mind map of Week 10 Tuesday: why sessions are needed, their functions and the five techniques')
+
+def tbl(head, rows, cls=''):
+    c = f' class="{cls}"' if cls else ''
+    return ('<div class="tbl-wrap"><table' + c + '><thead><tr>' + ''.join(f'<th>{h}</th>' for h in head) + '</tr></thead><tbody>'
+            + ''.join('<tr>' + ''.join((f'<th>{x}</th>' if i == 0 else f'<td>{x}</td>') for i, x in enumerate(r)) + '</tr>' for r in rows)
+            + '</tbody></table></div>')
+
+def pipe(items, label):
+    return (f'<ol class="pipe" aria-label="{E(label)}">' + ''.join(f'<li><b>{a}</b><span>{b}</span></li>' for a, b in items) + '</ol>')
+
+def boxes(items, cls='goals'):
+    return f'<ul class="{cls}">' + ''.join(f'<li><b>{a}</b><span>{b}</span></li>' for a, b in items) + '</ul>'
+
+def three(items):
+    return '<ol class="three">' + ''.join(f'<li><b>{a}</b><span>{b}</span></li>' for a, b in items) + '</ol>'
+
+w9_protocols = tbl(['Protocol', 'Its one job', 'TCP/IP layer'], [
+    ['TCP/IP', 'The foundation of the internet. <b>IP</b> addresses and routes packets; <b>TCP</b> makes delivery reliable (order, error checking).', 'Transport (TCP), Internet (IP)'],
+    ['HTTP / HTTPS', 'Transfers web pages and resources. HTTPS is the encrypted version.', 'Application'],
+    ['DNS', 'Turns a domain name (www.example.com) into an IP address. The "phonebook of the internet".', 'Application'],
+    ['FTP', 'Uploads and downloads files between a client and a server.', 'Application'],
+    ['SMTP', 'Sends email from a client to a server, or between mail servers.', 'Application'],
+    ['IMAP / POP3', 'Email clients use them to fetch mail. IMAP: manage mail across many devices. POP3: usually downloads to one device.', 'Application'],
+    ['DHCP', 'Automatically gives devices an IP address so they can talk.', 'Application'],
+    ['ICMP', 'Diagnostics and error reports, e.g. the <code>ping</code> command.', 'Internet'],
+])
+
+w9_stack = tbl(['Layer (top to bottom)', 'Protocols', 'Address it uses', 'Posting a letter (slide analogy)'], [
+    ['Application', 'HTTP/HTTPS, DNS, FTP, SMTP, IMAP, POP3, DHCP', '-', 'Writing the letter'],
+    ['Transport', 'TCP, UDP', '<b>Port</b> address', 'Making sure it reaches the recipient'],
+    ['Internet', 'IP, ICMP', '<b>Logical</b> address (IP)', 'Deciding the delivery route'],
+    ['Network Access (Link)', 'Ethernet or 802.11 (not one of the 8 protocols)', '<b>Physical</b> address', 'The vehicle that carries the letter'],
+])
+
+w9_osi = tbl(['Aspect', 'OSI model', 'TCP/IP model'], [
+    ['Layers', '7 distinct layers', '4 combined layers'],
+    ['Made by', 'ISO (International Organization for Standardization)', 'US Department of Defense (DoD), now the IETF'],
+    ['Focus', 'Conceptual framework', 'Practical implementation'],
+    ['Session and Presentation', 'Their own layers', 'Folded into the Application layer'],
+    ['Used for', 'Reference and teaching', 'The foundation of the modern internet'],
+])
+
+w9_tcpudp = tbl(['', 'TCP (connection-oriented)', 'UDP (connectionless)'], [
+    ['Set-up', '<b>Three-way handshake</b> first', 'None. Just sends datagrams to the address'],
+    ['State', 'Keeps a connection state', 'No state; every message stands alone'],
+    ['Reliability', 'Acknowledges, resends lost packets, full error checking', 'Lost packets are not resent; minimal error checking'],
+    ['Order', 'Guaranteed in order', 'May arrive out of order'],
+    ['Speed', 'Slower (more overhead), but reliable', 'Faster (low overhead)'],
+    ['Use it for', 'Web, email, file transfer, financial records', 'Streaming, online gaming, VoIP, live stock prices'],
+    ['Slide example (HQ and a branch office)', 'HQ confirms the branch is ready before sending financial records', 'HQ broadcasts stock prices with no confirmation'],
+])
+
+w9_encap = tbl(['Layer', 'What it adds', 'Name of the bundle'], [
+    ['Application', 'The HTTP data: the web page itself (kilobytes)', 'User data'],
+    ['Transport', 'Cuts the data into pieces and puts a <b>TCP header (20 bytes)</b> on each', 'TCP segment'],
+    ['Internet', 'Puts an <b>IP header (20 bytes)</b> in front of each segment', 'IP datagram (46 to 1500 bytes)'],
+    ['Network Access', 'Wraps it in an <b>Ethernet header (14 bytes)</b> and <b>trailer (4 bytes)</b>', 'Ethernet frame'],
+])
+
+w9_https = tbl(['', 'HTTP', 'HTTPS'], [
+    ['URL starts with', '<code>http://</code>', '<code>https://</code>'],
+    ['Security', 'Unsecured', 'Secured: data is <b>encrypted before sending</b>'],
+    ['Port', '<b>80</b>', '<b>443</b>'],
+    ['SSL certificate', 'Not needed', 'Needed, and it must be <b>signed by a CA</b> (certificate authority)'],
+    ['Validation', 'None', 'At least <b>domain validation</b>; some certificates also need legal documents'],
+])
+
+w9_markup = tbl(['', 'HTML', 'DHTML', 'XHTML'], [
+    ['What it is', 'The main structure of a website: tables, divisions, headings, text', '<b>Not</b> a language. A name for making pages dynamic and interactive', 'HTML that follows the strict rules of XML'],
+    ['Built from', 'Predefined tags', 'HTML + CSS + DOM + JavaScript (Microsoft, IE 4, 1997)', 'XML rules: case-sensitive, everything closed and quoted'],
+    ['Pages', 'Static; no server-side script; no database', 'Dynamic; needs a database', 'Strict, well-structured documents'],
+    ['File', '.html or .htm', '.dhtm', '-'],
+])
+
+xhtml_rules = boxes([
+    ('Mandatory', '<code>&lt;!DOCTYPE&gt;</code>, the <code>xmlns</code> attribute on <code>&lt;html&gt;</code>, and <code>&lt;html&gt;</code>, <code>&lt;head&gt;</code>, <code>&lt;title&gt;</code>, <code>&lt;body&gt;</code>.'),
+    ('Closed and nested', 'Every element must be closed and properly nested.'),
+    ('Lowercase', 'Element names and attribute names in lowercase.'),
+    ('Quoted', 'Attribute values always in quotes.'),
+    ('No minimising', 'Attribute minimisation is forbidden (write the value out in full).'),
+])
+
+xml_traits = boxes([
+    ('Customisable tags', 'You invent your own tags, so XML fits any domain.'),
+    ('Structured data', 'A tree: elements nested inside elements.'),
+    ('Human-readable', 'Plain text files.'),
+    ('Self-descriptive', 'The tags say what the data inside them is.'),
+    ('Platform independent', 'Works across platforms and languages, so it is good for data exchange.'),
+], 'quality')
+
+w9_static = tbl(['', 'Static web site', 'Dynamic web site'], [['Made of', 'Documents stored on a server (plain text or HTML, images, ...)', 'Pages created at runtime from the user\'s request'], ['Functionality', 'Lower', 'Higher: e.g. online ordering, which involves many tasks'], ['Example (my own; the slide leaves "Example?" blank)', 'This StoryMode site: plain HTML files on GitHub Pages', 'An online shop checkout such as Shopee']])
+
+w9_visual = f'''
+  <h3>A protocol has three elements</h3>
+  {three([('Syntax', 'What the objects or variables are called: the format of the data.'), ('Semantics', 'The control messages to send, the actions to take and the responses to return.'), ('Timing', 'The order in which events happen.')])}
+  <p class="small">Memory hook from the slide: <b>SST</b>. A network protocol is the set of rules for exchanging data between computers. It answers three questions: how to <b>find</b> a computer (DNS, IP address), how to <b>send data</b> back and forth (TCP/UDP), and how to send <b>formatted messages</b> for one application (HTTP for the web, e.g. GET and POST).</p>
+  <h3>The 8 key protocols, one job each</h3>
+  {w9_protocols}
+  <h3>The TCP/IP stack: four layers, three addresses</h3>
+  <p class="small">The slide's question: <i>which layer generates which type of address?</i> The slide's own diagram gives the answer in the third column.</p>
+  {w9_stack}
+  <div class="callout trap"><b>Slide typo.</b> Two slides write UDP as "User <i>Diagram</i> Protocol". The right name is <b>User Datagram Protocol</b> (another slide spells it correctly).</div>
+  <h3>OSI vs TCP/IP</h3>
+  {w9_osi}
+  <h3>TCP shakes hands first, UDP just sends</h3>
+  {pipe([('SYN', 'The client sends a synchronisation request to the server.'), ('SYN-ACK', 'The server acknowledges the request.'), ('ACK', 'The client confirms the acknowledgement. Now data can flow.')], 'TCP three-way handshake')}
+  {w9_tcpudp}
+  <h3>How one web page travels down the layers</h3>
+  <p class="small">Each layer wraps what it gets from the layer above in its own header. Redrawn from the slide's layered-protocol figure; the byte sizes are the ones on that figure.</p>
+  {w9_encap}
+  <h3>HTTP: four facts</h3>
+  {boxes([('Purpose', 'Rules first designed to transmit hypermedia.'), ('Any file', 'Supports sending any file type.'), ('Scope', 'Covers all possibilities for transferring hypermedia.'), ('One transaction', 'A simple exchange between two computers, in four steps (below).')])}
+  {pipe([('Connect', 'Establish a connection.'), ('Request', 'Ask for the document to be sent.'), ('Send', 'The server sends the document.'), ('Close', 'Close the connection.')], 'An HTTP transaction in four steps')}
+  {w9_static}
+  <h3>HTTP vs HTTPS</h3>
+  {w9_https}
+  <h3>Getting HTTPS</h3>
+  <p class="small">The slides show two routes. <b>Free hosting</b> (Heroku, GitHub Pages, Hostinger, Netlify, Wix, Firebase) gives you HTTPS already: "solved". On <b>your own dedicated server</b> you set it up yourself:</p>
+  <ol class="steps7">
+    <li><b>Select a certificate and domain</b> (a 90-day or a 1-year certificate).</li>
+    <li><b>Generate a CSR and validate</b> the domain (CSR = certificate signing request).</li>
+    <li><b>Certificate issued.</b> You download a ZIP with <code>certificate.crt</code>, <code>ca_bundle.crt</code> and <code>private.key</code>.</li>
+    <li><b>Upload</b> the certificate files to the server, typically <code>/etc/ssl/</code>, and the key to <code>/etc/ssl/private/</code>.</li>
+    <li><b>Find the Apache config.</b> On CentOS: <code>/etc/httpd/conf/httpd.conf</code> (every <code>*.conf</code> file is read) and <code>/etc/httpd/conf.d/ssl.conf</code>. Back up the file first.</li>
+    <li><b>Configure the virtual host:</b> <code>SSLEngine on</code>, <code>SSLCertificateFile</code>, <code>SSLCertificateKeyFile</code>, <code>SSLCertificateChainFile</code>.</li>
+    <li><b>Save, restart and check:</b> <code>apachectl restart</code>, then open the site with <code>https://</code>.</li>
+  </ol>
+  <h3>HTML, DHTML, XHTML</h3>
+  {w9_markup}
+  <h3>XHTML's strict rules</h3>
+  {xhtml_rules}
+  <h3>XML: the five traits</h3>
+  <p class="small">XML (eXtensible Markup Language) stores and carries data between systems in a structured, human-readable way.</p>
+  {xml_traits}
+  <div class="callout"><b>Why learn old tech?</b> XHTML is rarely used for new projects, but banking, healthcare and government systems still run on it, and its rules teach clean, standards-compliant code. JSON is now more common for APIs, but XML is still used for back-end systems, RSS feeds, configuration files and enterprise data exchange.</div>'''
+
+w9_terms = terms([
+    ('Protocol', 'Rules for exchanging data between computers. Three elements: <b>syntax, semantics, timing</b>.'),
+    ('Packet', 'A small piece of a message sent over the network (Ethernet or 802.11).'),
+    ('IP', 'Addresses and routes packets (Internet layer, logical address).'),
+    ('TCP', 'Reliable, ordered, error-checked delivery after a <b>three-way handshake</b> (Transport layer).'),
+    ('UDP', 'User Datagram Protocol: no handshake, no resend, fast (Transport layer).'),
+    ('DNS', 'Turns domain names into IP addresses.'),
+    ('DHCP / ICMP', 'DHCP hands out IP addresses automatically. ICMP reports errors and runs <code>ping</code>.'),
+    ('OSI model', 'A 7-layer conceptual model from ISO, used for reference and teaching.'),
+    ('HTTP', 'The protocol for moving hypermedia; one transaction = connect, request, send, close. Port 80.'),
+    ('HTTPS', 'HTTP with encryption, a CA-signed SSL certificate and domain validation. Port 443.'),
+    ('CA', 'Certificate authority: the body that signs SSL certificates.'),
+    ('Static vs dynamic site', 'Static: stored documents. Dynamic: built at runtime from the user\'s request.'),
+    ('DHTML', 'Not a language: HTML + CSS + DOM + JavaScript to make pages dynamic.'),
+    ('XHTML', 'HTML written under XML\'s strict rules.'),
+    ('XML', 'A markup language with your own tags, for storing and carrying data.'),
+])
+
+w9_boss = qa('The slide asks: which TCP/IP layer generates which type of address? Also give the letter analogy for each layer.',
+ tbl(['Layer', 'Address', 'Analogy'], [['Application', 'none of the three', 'Writing the letter'], ['Transport', 'Port address', 'Making sure it reaches the recipient'], ['Internet', 'Logical address (IP)', 'Deciding the delivery route'], ['Network Access', 'Physical address', 'The vehicle delivering the letter']]) +
+ '<p class="hook">Port = Transport. Logical = Internet. Physical = Network Access.</p>', 1) + \
+ qa('TCP or UDP? (a) a bank sending transaction records, (b) a live stock-price ticker, (c) voice chat in an online game, (d) sending an email. Justify each.',
+ '''<ul><li><b>(a) TCP.</b> Records must not be lost and must arrive in order; TCP acknowledges and resends.</li>
+<li><b>(b) UDP.</b> Prices change every second. Speed matters more than a missing update (the slide's HQ example).</li>
+<li><b>(c) UDP.</b> Real-time; a resent old packet is useless, low overhead keeps the delay down (gaming and VoIP are the slide's UDP uses).</li>
+<li><b>(d) TCP.</b> Email is a slide example of TCP use: the message must arrive whole.</li></ul>''', 2) + \
+ qa('A student types <code>http://shop.example.com</code> and pays for an order. Name the protocols involved in order, and say why the shop should use HTTPS.',
+ '''<p class="small">My own walk-through, built from the protocols on the slides.</p>
+<ol><li><b>DHCP</b> already gave the laptop its IP address.</li><li><b>DNS</b> turns shop.example.com into the server's IP address.</li>
+<li><b>TCP</b> opens a connection with the three-way handshake (SYN, SYN-ACK, ACK); <b>IP</b> routes the packets.</li>
+<li><b>HTTP</b> sends the request (GET for the page, POST for the payment form) and gets the page back.</li></ol>
+<p><b>Why HTTPS:</b> plain HTTP on port 80 sends the card details unencrypted. HTTPS encrypts data before sending (port 443) and proves the domain with a CA-signed certificate.</p>''', 3) + \
+ qa('Find the XHTML rule each part breaks: <code>&lt;HTML&gt;&lt;body&gt;&lt;p class=intro&gt;Hello&lt;br&gt;&lt;/body&gt;&lt;/HTML&gt;</code>',
+ '''<ul><li>No <code>&lt;!DOCTYPE&gt;</code> and no <code>xmlns</code> on <code>&lt;html&gt;</code>: both mandatory.</li>
+<li><code>&lt;head&gt;</code> and <code>&lt;title&gt;</code> are missing: mandatory.</li>
+<li><code>HTML</code> in capitals: elements must be lowercase.</li>
+<li><code>class=intro</code>: attribute values must be quoted.</li>
+<li><code>&lt;p&gt;</code> and <code>&lt;br&gt;</code> are never closed: every element must be closed (<code>&lt;br /&gt;</code>).</li></ul>
+<p class="small">The example snippet is my own; the rules are the slide's.</p>''', 4)
+
+# ---------------------------------------------------------------- week 10 monday
+w10_cs = tbl(['', 'Client-side', 'Server-side'], [
+    ['Runs', 'In the user\'s browser', 'On a remote server'],
+    ['Purpose', 'User interface, display, interactivity', 'Requests, business logic, database work'],
+    ['Typical tasks', 'Rendering pages, form validation, animations', 'Logging users in, storing and fetching data, building dynamic content'],
+    ['Languages', 'HTML, CSS, JavaScript', 'PHP, Python, Java, Ruby, Node.js'],
+    ['Output', 'Static or dynamic content for the user', 'Processed data sent to the client (JSON, HTML)'],
+])
+
+w10_fw = tbl(['', 'Framework', 'Raw development'], [
+    ['Speed', 'Faster: pre-built components', 'Slower: everything from scratch'],
+    ['Structure', 'Standard structure (e.g. MVC)', 'None set; can get messy'],
+    ['Security', 'Tools to handle vulnerabilities', 'You write security features by hand'],
+    ['Learning curve', 'Steeper, but worth it for large projects', 'Easier to start, harder to maintain'],
+])
+
+w10_arch = '''<div class="cards3">
+<div class="c"><h4>Monolithic</h4><p>A single-tier application: user interface, business logic and data-access layer sit in <b>one unit</b> over one database.</p><p class="eg">Traditional PHP websites</p></div>
+<div class="c"><h4>Microservices</h4><p>The application is split into <b>small services that are deployed on their own</b>. The user interface calls each one; each has its own database.</p><p class="eg">Amazon, Netflix, Uber. Amazon's web of services is nicknamed "the Death Star".</p></div></div>'''
+
+w10_cm = tbl(['', 'Controller', 'Middleware'], [
+    ['Main role', 'Business logic; coordinates the Model and the View', 'Pre- or post-processing of requests and responses'],
+    ['Place in the flow', 'After the middleware', 'Before (or after) the controller'],
+    ['Examples', 'Validating a login form, fetching user data, choosing which view to show', 'Checking the user is logged in, logging request details, validating API tokens'],
+    ['Scope', 'One feature or module (e.g. LoginController)', 'Cross-cutting: the whole app (e.g. authentication)'],
+])
+
+w10_visual = f'''
+  <h3>What server-side technology does</h3>
+  {three([('Process requests', 'Take what the user sent, e.g. a login form.'), ('Manage databases', 'Query and update the stored data.'), ('Generate responses', 'Send back a page or data for the client.')])}
+  <h3>Client-side vs server-side</h3>
+  {w10_cs}
+  <h3>How one request works</h3>
+  {pipe([('Request', 'The browser (front end) sends a request, e.g. a login form.'), ('Logic', 'The server (back end) runs the business logic.'), ('Database', 'The server queries or updates the database.'), ('Response', 'The server sends back a dynamic page or JSON.')], 'Request and response between front end and back end')}
+  <h3>Frameworks: a skeleton you fill in</h3>
+  <p class="small">A framework is pre-written code, tools and libraries that give the app a structure. It defines the "skeleton"; you fill in your own logic.</p>
+  {w10_fw}
+  <h3>MVC: three parts, one job each</h3>
+  {three([('Model', 'Data and business logic. Talks to the database. E.g. a Laravel "User" model fetches and stores user records.'), ('View', 'The presentation: builds the HTML, CSS or JSON the browser gets. E.g. a "User Profile View".'), ('Controller', 'The bridge: takes the request, picks the model and the view. E.g. a "User Controller" for login.')])}
+  {pipe([('Visit', 'User opens example.com/profile.'), ('Controller', 'Receives the request and asks the Model for the user\'s data.'), ('Model', 'Fetches the data from the database.'), ('View', 'Shows the data as a web page.')], 'MVC example workflow')}
+  <h3>Routing</h3>
+  <p class="small">Routing matches a URL to a function or controller. It keeps the URL-to-code mapping simple and allows friendly URLs. <b>Dynamic routing</b> uses placeholders: <code>/user/{{id}}</code> matches <code>/user/123</code> and passes <code>123</code> to the controller.</p>
+  <h3>Monolith or microservices?</h3>
+  {w10_arch}
+  <h3>Middleware: the checkpoint at the door</h3>
+  <p class="small">Middleware sits between the request and the response and does repeated jobs in one place: <b>authentication</b> (is the user logged in?), <b>logging</b> (track requests for analytics) and <b>data validation</b> (check inputs before processing). Redrawn from the slide's server diagram:</p>
+  {pipe([('Request', 'The browser sends an HTTP request.'), ('Middleware', 'Functions that run before the router.'), ('Router', 'Sends the request to the right controller.'), ('Controller', 'Runs the app logic; gets data from the Model (which uses an ORM to reach the database) and from Services (email, third-party APIs).'), ('View', 'The controller loads the data into a view and sends the page back.')], 'Request flow through middleware, router, controller and view')}
+  <div class="callout"><b>Slide analogy.</b> Middleware is the <b>security checkpoint</b> at a building's entrance: only valid requests get in. The controller is the <b>receptionist</b> who handles the visitor and sends them to the right department (Model or View).</div>
+  {w10_cm}
+  <div class="callout trap"><b>Watch the wording.</b> The MVC slide puts business logic in the <b>Model</b>, but the slide's ride-hailing answer says "business logic in the <b>Controller</b>", and the comparison table says the controller "handles business logic". Also, "data validation" is listed under middleware while "validating a login form" is listed under the controller. My reading: middleware does the generic check for every request; the controller does the checks that belong to one feature.</div>'''
+
+w10_terms = terms([
+    ('Server-side technology', 'The back end: processes requests, manages databases, generates responses.'),
+    ('Framework', 'Pre-written code, tools and libraries that give an app its skeleton.'),
+    ('MVC', 'Model-View-Controller: a design pattern that splits an app into data (Model), presentation (View) and the bridge (Controller).'),
+    ('Routing', 'Matching a URL to a function or controller. Dynamic routes have placeholders like <code>/user/{id}</code>.'),
+    ('Monolithic architecture', 'One single-tier unit holding all the logic. E.g. traditional PHP sites.'),
+    ('Microservices', 'Small services, each deployed and scaled on its own. E.g. Amazon, Netflix, Uber.'),
+    ('Middleware', 'A gatekeeper between request and response for cross-cutting jobs: authentication, logging, validation.'),
+    ('ORM', 'The layer the Model uses to fetch data from the database (shown on the slide diagram).'),
+])
+
+w10_boss = qa('(Slide question, 5 + 5 marks) A startup is building a ride-hailing platform like Uber for millions of users: user management, ride booking, location tracking, payments and notifications. It cares about scalability, maintainability and team work. Propose an architecture and justify it.',
+ '''<p class="small">This is the model answer given on the slide.</p>
+<ul><li><b>Microservices:</b> split into independent services (User Management, Ride Booking, Location Tracking, Payments, Notifications). Each is deployed, scaled and maintained on its own.</li>
+<li><b>MVC inside each service:</b> e.g. User Management uses MVC internally. Separating data (Model), logic (Controller) and responses (View) keeps it maintainable.</li>
+<li><b>Team collaboration:</b> one team per service, fewer code conflicts, faster work. The Notifications team can add features without touching Ride Booking.</li>
+<li><b>Future expansion:</b> new services (e.g. loyalty rewards) are added as new microservices without disrupting the others, thanks to loose coupling.</li></ul>''', 1) + \
+ qa('Trace a request to <code>example.com/user/123</code> through the server. Name each part and what it does.',
+ '''<p class="small">My own trace, joining the routing, middleware and MVC slides.</p>
+<ol><li><b>Middleware</b> checks the user is logged in, logs the request and validates the input.</li>
+<li><b>Router</b> matches <code>/user/{id}</code> and passes <code>123</code> to the UserController.</li>
+<li><b>Controller</b> asks the Model for user 123.</li><li><b>Model</b> fetches the row from the database.</li>
+<li><b>View</b> formats the profile, and the controller sends it back as HTML (or JSON).</li></ol>''', 2) + \
+ qa('Controller or middleware? (a) check the user is logged in, (b) log every request, (c) fetch a user\'s order history, (d) validate an API token, (e) decide which page to show after login.',
+ '''<ul><li><b>(a) Middleware</b>: authentication is cross-cutting.</li><li><b>(b) Middleware</b>: logging.</li>
+<li><b>(c) Controller</b>: feature-specific, coordinates with the Model.</li><li><b>(d) Middleware</b>: the slide's own example.</li>
+<li><b>(e) Controller</b>: "deciding which view to display" is a controller job.</li></ul>''', 3) + \
+ qa('Your team of six must build a large student portal in eight weeks. Framework or raw code? Use the slide\'s four aspects.',
+ '''<p><b>Framework.</b> Speed: pre-built parts save time. Structure: MVC keeps six people's code consistent. Security: built-in tools against common vulnerabilities. Learning curve: steeper, but the slide says it is worth it for large projects; raw code is easy to start but hard to maintain.</p>''', 4)
+
+# ---------------------------------------------------------------- week 10 tuesday
+w10t_tech = tbl(['Technique', 'Where the data lives', 'Good', 'Bad or when to avoid'], [
+    ['<b>Session object</b>', 'Server. Key-value pairs for one user', 'Server keeps control; simple (ASP.NET, PHP); good for traditional apps, intranets, small to medium sites, prototypes, learning', 'Cloud-native apps, microservices and APIs that need to be stateless; high scalability. Use Redis or a database as a shared store, or JWT'],
+    ['<b>URL rewriting</b>', 'In the URL itself', 'Friendly URLs; stops unwanted inline linking; hides how the site works; URLs survive a change of technology', 'Messy with lots of data; URL length limits; ambiguous (which is the month?); every link must be generated per session (the major drawback)'],
+    ['<b>Hidden form fields</b>', 'An invisible input inside a form', 'Sent with the request as a parameter on Submit; read by server code', 'The slides list no pros or cons'],
+    ['<b>Cookies</b>', 'A small name-value text file on the client', 'Exchange session IDs easily; little effort (only the ID is sent); track visits in server logs; trace the same client-browser pair', 'Users can switch cookies off; stored data is a target for hackers'],
+    ['<b>Token-based authentication</b>', 'The client stores a token', 'Secure and stateless; used by web apps, REST APIs and microservices', 'Choose the storage with care (see below)'],
+])
+
+w10t_jwt = tbl(['', 'JWT (JSON Web Token)', 'Opaque token'], [['What it is', 'A JSON token sent with a <b>digital signature</b> (e.g. header <code>{"alg": "RS256", "typ": "JWT"}</code>, then encoded)', 'A random, unique string from the authorisation server'], ['Carries user info?', 'Yes: it can carry information between parties', '<b>No.</b> So the resource server cannot make an authorisation decision from the token alone']])
+
+w10t_visual = f'''
+  <h3>The problem: HTTP forgets you</h3>
+  <p class="small">HTTP is <b>connectionless</b> (no dedicated connection) and <b>stateless</b> (no memory of earlier requests). Many clients hit one server, and it cannot tell one request from the next. An e-commerce site (the slide shows Malaysia's top five: Shopee, Lazada, PGMall, Zalora, TikTok Shop) needs to pass a lot of data back and forth many times, so it needs <b>session management</b>: keeping the session's data intact so it can be reused, while the user is logged in.</p>
+  <h3>Three things a session does</h3>
+  {three([('Store preferences', 'Remember settings the user chose.'), ('Maintain virtual lists', 'A shopping cart that survives page changes.'), ('Track pages and their order', 'Know where the user has been.')])}
+  <h3>Five techniques</h3>
+  {w10t_tech}
+  <h3>Session object in code (from the slides)</h3>
+  <p class="small"><b>ASP.NET</b> stores the name typed in a textbox, writes it back on the page, then hides the form controls:</p>
+  <pre class="code"><code>Session["Name"] = txtName.Text;      // store
+Response.Write(Session["Name"]);     // retrieve</code></pre>
+  <p class="small"><b>PHP</b> serialises an object before storing it and unserialises it when reading it back:</p>
+  <pre class="code"><code>session_start();
+$_SESSION['sample'] = serialize($object);       // store
+$object = unserialize($_SESSION['sample']);     // retrieve</code></pre>
+  <h3>URL rewriting examples</h3>
+  <ul class="small"><li>Java adds a session ID when cookies are not supported: <code>index.jsp</code> becomes <code>index.jsp;jsessionid=xyc</code>.</li>
+  <li>Friendlier URLs: <code>/Blogs/Posts.php?Year=2006&amp;Month=12&amp;Day=10</code> becomes <code>/Blogs/2006/12/10/</code>, and <code>/wiki/index.php?title=Page_title</code> becomes <code>/Page_title</code>.</li></ul>
+  <h3>Cookies: three examples from the slide</h3>
+  {boxes([('Name cookie', 'First visit: type your name. Next visit: "Welcome Ahmad!"'), ('Password cookie', 'First visit: type a password. Next visit: it is read from the cookie.'), ('Date cookie', 'Next visit: "Your last visit was on Tuesday August 11, 2024!"')])}
+  <p class="small">Cookies are made by the web server, sent in the <b>HTTP response header</b>, stored by the browser, and sent back to that server with every request. They can be "permanent". <span class="note">My own caution: the password cookie is exactly the kind of stored data the "attack point" disadvantage warns about.</span></p>
+  <div class="callout trap"><b>Famous case.</b> In 2017 Yahoo! reported that <b>32 million accounts</b> were accessed through a cookie-based attack during 2015 and 2016.</div>
+  <h3>Token-based authentication: the five steps</h3>
+  {pipe([('Login', 'The client sends username and password to a login endpoint.'), ('Issue', 'If valid, the server returns a token: a JWT or an opaque token.'), ('Store', 'The client keeps it: localStorage, sessionStorage, an HTTP-only cookie (server-managed), or in memory (short-lived tokens only).'), ('Send', 'For protected routes the client sends <code>Authorization: Bearer &lt;token&gt;</code>.'), ('Verify', '<b>Middleware</b> checks the token on every request and allows or denies access.')], 'Token-based authentication workflow')}
+  {w10t_jwt}
+  <h3>So which one to choose? Or a combination?</h3>
+  <p class="small">The slides end on this question and give no answer. <span class="note">My own answer, from the slides' "when to use" notes:</span></p>
+  <ul class="small"><li><b>Small, traditional server-rendered site</b> (blog, internal tool, small shop): a session object, with a cookie carrying only the session ID.</li>
+  <li><b>APIs, single-page apps, microservices, load-balanced cloud apps:</b> stateless tokens (JWT) checked by middleware, or a shared session store such as Redis.</li>
+  <li><b>Cookies switched off:</b> URL rewriting (<code>jsessionid</code>) as the fallback.</li>
+  <li><b>A multi-step form:</b> hidden form fields carry earlier steps' values to the next request.</li>
+  <li>So in practice: a <b>combination</b>.</li></ul>'''
+
+w10t_terms = terms([
+    ('Connectionless', 'HTTP keeps no dedicated connection between requests.'),
+    ('Stateless', 'HTTP has no memory: each request is new to the server.'),
+    ('Session management (session tracking)', 'Keeping a session\'s data intact so it can be reused while the user is logged in.'),
+    ('Session object', 'Server-side store of key-value pairs for one user.'),
+    ('URL rewriting', 'Putting session data as parameters in the URL.'),
+    ('Hidden form field', 'An invisible form input whose value goes to the server as a request parameter.'),
+    ('Inline linking', 'Showing a resource (e.g. an image) hosted on another server, via an absolute URL.'),
+    ('Cookie', 'Small name-value text file on the client, set in the HTTP response header and sent back with each request.'),
+    ('Token-based authentication', 'Stateless way to check who is calling: login, issue, store, send (Bearer), verify.'),
+    ('JWT', 'JSON Web Token: signed JSON that carries information.'),
+    ('Opaque token', 'Random string with no user information in it.'),
+])
+
+w10t_boss = qa('Why can\'t a shopping cart on Shopee work with plain HTTP alone? Name the two properties and the three session functions that fix it.',
+ '''<p>HTTP is <b>connectionless</b> and <b>stateless</b>: after each request the server forgets the user, so the cart would be empty on the next page. A session fixes it by <b>storing preferences</b>, <b>maintaining virtual lists</b> (the cart) and <b>tracking the pages visited and their order</b>.</p>''', 1) + \
+ qa('Pick a technique: (a) the Uber-style microservices app from Monday, (b) a small PHP blog\'s admin login, (c) a Java site where the user has switched cookies off, (d) a three-page sign-up form.',
+ '''<p class="small">My reasoning, using the slides' "when to use" and "when to avoid" lists.</p>
+<ul><li><b>(a) Token-based (JWT).</b> Microservices need statelessness; middleware in each service verifies the token.</li>
+<li><b>(b) PHP session object.</b> Small project, simplicity matters.</li>
+<li><b>(c) URL rewriting.</b> Java adds <code>;jsessionid=...</code> when cookies are not supported.</li>
+<li><b>(d) Hidden form fields</b> carry page 1 and 2 values to page 3 (or a session object).</li></ul>''', 2) + \
+ qa('Give two advantages and two disadvantages of cookies, and the famous attack.',
+ '''<ul><li><b>Advantages:</b> easy session tracking by exchanging a session ID; little effort since only the ID is sent; track visits in server logs; trace the same client-browser pair.</li>
+<li><b>Disadvantages:</b> users can switch cookies off; stored data is a target for hackers.</li>
+<li><b>Case:</b> Yahoo! (reported 2017): 32 million accounts accessed with a cookie-based attack in 2015 and 2016.</li></ul>''', 3) + \
+ qa('Why can\'t a resource server make an authorisation decision from an opaque token, when it can from a JWT?',
+ '''<p>An opaque token is just a random unique string: it carries <b>no identifiable user information</b>. A JWT is signed JSON that <b>carries</b> information, so the server can check the signature and read it.</p>''', 4)
+
 # ---------------------------------------------------------------- story cards, cheat sheet, flashcards
 story = [
  (1, 'Why Web Engineering exists', 'Web apps were built by informality, urgency, intuition and art, and most projects failed.',
@@ -447,16 +812,26 @@ story = [
  (4, 'Draw it so nobody misreads it', 'Words are ambiguous (the watering can).',
   'Models: user, class, use case, sequence, prototype.', 'Models show structure, not how it feels to use.'),
  (5, 'Make it usable', 'A correct model can still be a confusing website.',
-  'Design goals, quality attributes, interaction principles, interface workflow.', 'It needs somewhere to run: Week 6 configuration.'),
+  'Design goals, quality attributes, interaction principles, interface workflow.', 'It has to reach users over a network. (Weeks 6 to 8 are not in your files.)'),
+ (9, 'Get it across the network', 'A design is useless until it travels between very different computers.',
+  'Protocols: TCP/IP layers, TCP vs UDP, HTTP and HTTPS, and markup languages (HTML, XHTML, XML).', 'HTTP only moves documents. Dynamic sites need code on the server.'),
+ (10, 'Put logic on the server', 'Static pages cannot do online ordering, and raw server code gets messy.',
+  'Server-side tech, frameworks, MVC, routing, microservices and middleware.', 'HTTP is stateless: the server forgets you after every request.'),
+ ('10-tue', 'Make the server remember', 'Stateless HTTP empties your cart on every page.',
+  'Session management: session object, URL rewriting, hidden fields, cookies, tokens.', 'Which technique, or which combination? The slides leave it open.'),
 ]
 story_html = '<ol class="story">' + ''.join(
-    f'<li class="w{n}"><a href="#week-{n}"><span class="wk">Week {n}</span><h3>{t}</h3>'
+    f'<li class="{META[n][1]}"><a href="#week-{n}"><span class="wk">{META[n][0]}</span><h3>{t}</h3>'
     f'<p><b>Problem</b>{p}</p><p><b>Fix</b>{s}</p><p class="but"><b>But then</b>{b}</p></a></li>' for n, t, p, s, b in story) + '</ol>'
 
 numbers = [('84 · 79 · 63 · 53', 'Cutter: missed objectives, delays, overrun, missing features (%)'), ('4', 'solutions of Web Engineering'), ('3', 'parts of IEEE 610.12 requirement'),
            ('4', 'RE activities: elucidate, document, validate and verify, manage'), ('1-4 · 5-9 · 10-16 · 17-25', 'Low · Medium · High · Critical'), ('4', 'risk process steps'),
            ('4', 'strategies: avoid, mitigate, transfer, accept'), ('5', 'things to model: U-C-I-F-C'), ('7', 'design goals'), ('5', 'quality attributes'),
-           ('3', 'interaction design questions'), ('7', 'interface workflow steps')]
+           ('3', 'interaction design questions'), ('7', 'interface workflow steps'),
+           ('3', 'protocol elements: syntax, semantics, timing (SST)'), ('8', 'key protocols'), ('4 · 7', 'layers: TCP/IP · OSI'),
+           ('3', 'address levels: port, logical, physical'), ('80 · 443', 'ports: HTTP · HTTPS'), ('14 · 20 · 20 · 4', 'bytes: Ethernet header, IP header, TCP header, Ethernet trailer'),
+           ('46-1500', 'bytes of IP datagram inside one Ethernet frame'), ('3', 'steps of the TCP handshake: SYN, SYN-ACK, ACK'), ('4', 'steps of an HTTP transaction'),
+           ('3', 'MVC parts'), ('3', 'session functions'), ('5', 'session techniques'), ('5', 'token workflow steps'), ('32 million', 'Yahoo! accounts hit by a cookie attack')]
 numbers_html = '<ul class="nums">' + ''.join(f'<li><b>{a}</b><span>{b}</span></li>' for a, b in numbers) + '</ul>'
 
 traps = [
@@ -468,6 +843,14 @@ traps = [
  '<b>Configuration</b> is only a think-tank in Week 4; the detail is Week 6.',
  '<b>Efficiency</b> principle = the user\'s efficiency.',
  'The principles slide shows <b>Communication</b> twice; count 13 distinct principles.',
+ '<b>UDP</b> = User <b>Datagram</b> Protocol (two slides say "Diagram").',
+ '<b>Port</b> address = Transport. <b>Logical</b> = Internet. <b>Physical</b> = Network Access.',
+ 'HTTPS needs a <b>CA-signed</b> SSL certificate and at least <b>domain validation</b>; HTTP needs neither.',
+ '<b>DHTML</b> is not a markup or programming language.',
+ 'XHTML: attribute minimisation is <b>forbidden</b>; DOCTYPE, xmlns, html, head, title, body are <b>mandatory</b>.',
+ 'Business logic: the MVC slide says <b>Model</b>, the Uber answer says <b>Controller</b>. Know both.',
+ 'Middleware comes <b>before</b> the controller and is <b>cross-cutting</b>; the controller is feature-specific.',
+ 'An <b>opaque token</b> carries no user information; a <b>JWT</b> does, with a signature.',
 ]
 traps_html = '<ul class="traps">' + ''.join(f'<li>{t}</li>' for t in traps) + '</ul>'
 
@@ -487,6 +870,20 @@ cards = [
  ('7 design goals', 'Simplicity, Consistency, Identity, Robustness, Navigability, Visual Appeal, Compatibility.'),
  ('5 quality attributes', 'Usability, Functionality, Reliability, Efficiency, Maintainability.'),
  ('3 interaction design questions', 'Where am I? What can I do now? Where have I been / where am I going?'),
+ ('3 elements of a protocol', 'Syntax (names, formats), Semantics (messages, actions, responses), Timing (order of events).'),
+ ('8 key protocols', 'TCP/IP, HTTP/HTTPS, DNS, FTP, SMTP, IMAP/POP3, DHCP, ICMP.'),
+ ('TCP/IP layers and addresses', 'Application. Transport (port). Internet (logical). Network Access (physical).'),
+ ('TCP three-way handshake', 'SYN (client asks), SYN-ACK (server acknowledges), ACK (client confirms).'),
+ ('TCP vs UDP', 'TCP: connection, reliable, ordered, slower (web, email, files). UDP: no connection, fast, may lose or reorder (streaming, gaming, VoIP).'),
+ ('HTTP vs HTTPS', 'HTTPS: encrypted, port 443 (HTTP 80), needs a CA-signed SSL certificate and domain validation.'),
+ ('HTML vs DHTML vs XHTML', 'HTML: structure, static. DHTML: HTML+CSS+DOM+JS, dynamic, not a language. XHTML: HTML under XML rules.'),
+ ('5 traits of XML', 'Customisable tags, structured data, human-readable, self-descriptive, platform independent.'),
+ ('MVC', 'Model: data and DB. View: what the user sees. Controller: takes the request, picks model and view.'),
+ ('Monolith vs microservices', 'Monolith: one unit (traditional PHP). Microservices: small, independently deployable services (Amazon, Netflix, Uber).'),
+ ('Middleware does...', 'Authentication, logging, data validation, before the controller.'),
+ ('Why sessions?', 'HTTP is connectionless and stateless. Sessions store preferences, maintain virtual lists, track pages and order.'),
+ ('5 session techniques', 'Session object, URL rewriting, hidden form fields, cookies, token-based authentication.'),
+ ('Token workflow', 'Login, server issues token (JWT or opaque), client stores it, sends Bearer token, middleware verifies.'),
 ]
 cards_html = '<div class="cards" id="cards">' + ''.join(
     f'<button class="card" type="button" aria-pressed="false"><span class="front">{q}</span><span class="back">{a}</span></button>' for q, a in cards) + '</div>'
@@ -511,9 +908,18 @@ weeks_html = ''.join([
     week(5, 'Web Application Design', 'w5', 'Turn a correct model into something people can use.',
          psn('A correct model can still be a confusing, inconsistent website.', 'Design goals, quality attributes, interaction principles and an interface design workflow.', 'It still needs somewhere to run: configuration (Week 6).'),
          w5_visual, w5_terms, w5_boss),
+    week(9, 'Technologies for Web Applications I', 'w6', 'How the app reaches the user: protocols, HTTP and markup.',
+         psn('A designed app must travel between very different computers. How do they agree on how to talk?', 'Protocols: the TCP/IP layers, TCP or UDP, HTTP and HTTPS, and markup languages for the pages and data.', 'HTTP only moves documents. A dynamic site like online ordering needs code running on the server.'),
+         w9_visual, w9_terms, w9_boss),
+    week(10, 'Server-side technologies', 'w7', 'Monday: logic, data and structure on the server.',
+         psn('Static pages cannot handle logins or orders, and server code written from scratch gets messy.', 'Server-side technology with frameworks: MVC, routing, middleware, and a monolith or microservices architecture.', 'HTTP is stateless: after each request the server forgets who you are.'),
+         w10_visual, w10_terms, w10_boss),
+    week('10-tue', 'Session management', 'w8', 'Tuesday: make a forgetful protocol remember the user.',
+         psn('HTTP is connectionless and stateless, so a cart or a login is lost on the next page.', 'Session management: session object, URL rewriting, hidden form fields, cookies, token-based authentication.', 'Which one to choose, or a combination? And cookies can be attacked.'),
+         w10t_visual, w10t_terms, w10t_boss),
 ])
 
-nav = '<a class="wx" href="#big-picture">Big picture</a>' + ''.join(f'<a class="w{n}" href="#week-{n}">Week {n}</a>' for n in range(1, 6)) + '<a class="wx" href="#cheat-sheet">Cheat sheet</a><a class="wx" href="#drill">Flashcards</a>'
+nav = '<a class="wx" href="#big-picture">Big picture</a>' + ''.join(f'<a class="{c}" href="#week-{n}">{l}</a>' for n, (l, c) in META.items()) + '<a class="wx" href="#cheat-sheet">Cheat sheet</a><a class="wx" href="#drill">Flashcards</a>'
 
 PAGE = f'''<!DOCTYPE html>
 <html lang="en">
@@ -536,7 +942,7 @@ PAGE = f'''<!DOCTYPE html>
   <a class="back" href="../">&larr; All subjects</a>
   <img class="subj" src="../assets/subjects/cmt322.svg" width="96" height="96" alt="">
   <p class="eyebrow">Web Engineering and Technologies · Test notes</p>
-  <h1>Weeks 1 to 5, as one story</h1>
+  <h1>Weeks 1 to 5, 9 and 10, as one story</h1>
   <p class="lead">Every week exists because the week before it wasn't enough. Read it as <b>problem, solution, new problem</b>, and the facts hang together.</p>
   <nav class="jump" aria-label="Jump to a section">{nav}</nav>
 </header>
@@ -544,18 +950,21 @@ PAGE = f'''<!DOCTYPE html>
 
 <section id="big-picture" class="bigp wx">
   <h2 class="sec">Big picture: read this first</h2>
-  <p class="headsup"><b>One question runs through the whole subject:</b> how do you build a web application so that it does not fail? Week 1 shows why web projects fail and what Web Engineering promises. Weeks 2 and 3 decide what to build and protect the plan. Weeks 4 and 5 turn the plan into models and then into a design people can use.</p>
+  <p class="headsup"><b>One question runs through the whole subject:</b> how do you build a web application so that it does not fail? Week 1 shows why web projects fail and what Web Engineering promises. Weeks 2 and 3 decide what to build and protect the plan. Weeks 4 and 5 turn the plan into models and then into a design people can use. Weeks 9 and 10 build it: protocols carry it across the network, the server runs its logic, and sessions make it remember the user. (Weeks 6 to 8 are not in your lecture folder.)</p>
   <h3>The chain: each week fixes a gap the last one left</h3>
-  <ol class="chain">
+  <ol class="chain c8">
     <li class="w1"><span class="tn">Week 1</span><b>Why Web Engineering exists</b><span class="kw">Ad-hoc builds fail; the four solutions; web vs desktop; front-end and back-end</span><span class="bridge">But a discipline does not say what to build &hellip;</span></li>
     <li class="w2"><span class="tn">Week 2</span><b>Requirements Engineering</b><span class="kw">Stakeholders; elicit, document, validate and verify, manage; Agile</span><span class="bridge">But even right requirements can be derailed &hellip;</span></li>
     <li class="w3"><span class="tn">Week 3</span><b>Managing Risks</b><span class="kw">Identify, analyse (P x I), plan, monitor; avoid, mitigate, transfer, accept</span><span class="bridge">But it is all still written in words &hellip;</span></li>
     <li class="w4"><span class="tn">Week 4</span><b>Modelling</b><span class="kw">User, class, use case and sequence diagrams; prototype; process model</span><span class="bridge">But models do not show how it feels to use &hellip;</span></li>
-    <li class="w5"><span class="tn">Week 5</span><b>Web application design</b><span class="kw">Design goals, quality attributes, interaction design, interface workflow</span><span class="bridge">Next: configuration, where it runs (Week 6)</span></li>
+    <li class="w5"><span class="tn">Week 5</span><b>Web application design</b><span class="kw">Design goals, quality attributes, interaction design, interface workflow</span><span class="bridge">But it still has to reach users over a network &hellip; <small>(Weeks 6 to 8 not in your files)</small></span></li>
+    <li class="w6"><span class="tn">Week 9</span><b>Technologies I</b><span class="kw">Protocols (SST); TCP/IP layers; TCP vs UDP; HTTP vs HTTPS; HTML, XHTML, XML</span><span class="bridge">But HTTP only moves documents &hellip;</span></li>
+    <li class="w7"><span class="tn">Week 10 · Mon</span><b>Server-side technologies</b><span class="kw">Client vs server; frameworks; MVC; routing; monolith vs microservices; middleware</span><span class="bridge">But HTTP forgets the user after every request &hellip;</span></li>
+    <li class="w8"><span class="tn">Week 10 · Tue</span><b>Session management</b><span class="kw">Session object, URL rewriting, hidden fields, cookies, token-based authentication</span><span class="bridge">Open question: which technique, or a combination?</span></li>
   </ol>
 
-  <h3>How Week 1 connects to Week 5</h3>
-  <p class="small">Week 1 promised to fix four failures (84% missed business objectives, 79% late, 63% over budget, 53% missing features) and named the front-end skills: <b>interaction design, UI design and interface programming</b>. It also compared web apps with desktop apps on traits such as content, aesthetics, security and performance. Week 5 is where those front-end skills become concrete rules: <b>design goals</b>, <b>quality attributes</b> (including maintainability, which Week 1 named as an aim), <b>interaction design</b> and a seven-step <b>interface workflow</b> that starts from Week 4's models.</p>
+  <h3>How Week 1 connects to Week 10</h3>
+  <p class="small">Week 1 promised to fix four failures (84% missed business objectives, 79% late, 63% over budget, 53% missing features) and named the front-end skills: <b>interaction design, UI design and interface programming</b>. It also compared web apps with desktop apps on traits such as content, aesthetics, security and performance. Week 5 is where those front-end skills become concrete rules: <b>design goals</b>, <b>quality attributes</b> (including maintainability, which Week 1 named as an aim), <b>interaction design</b> and a seven-step <b>interface workflow</b> that starts from Week 4's models. Week 1 also named the back-end skills: <b>logic programming, accessing the database and implementing security</b>. Weeks 9 and 10 deliver those: protocols and HTTPS, server-side logic with MVC and a database, and middleware, sessions and tokens for security. <span class="note">These links are my own summary.</span></p>
   <div class="promise tbl-wrap"><table><thead><tr><th>Week 1 raised &hellip;</th><th>Answered in &hellip;</th></tr></thead><tbody>
     <tr><td>Failure to meet business objectives (84%)</td><td><b>Week 2</b>: agree the requirements with stakeholders and validate them.</td></tr>
     <tr><td>Schedule delays (79%) and budget overrun (63%)</td><td><b>Week 3</b>: risk management protects timeline, budget and quality.</td></tr>
@@ -564,34 +973,41 @@ PAGE = f'''<!DOCTYPE html>
     <tr><td>Careful planning</td><td><b>Week 3</b>: risk planning, from risk to action.</td></tr>
     <tr><td>Iterative and continuous auditing</td><td><b>Week 2</b> (requirements management, Agile), <b>Week 4</b> (increments, prototype), <b>Week 5</b> (refine layout and screens).</td></tr>
     <tr><td>Front-end skills: interaction design, UI design</td><td><b>Week 5</b>: interaction design principles and the interface design workflow.</td></tr>
-    <tr><td>Quality, maintainability, scalability</td><td><b>Week 5</b> (quality attributes) and <b>Week 3</b> (protect the quality of the application).</td></tr></tbody></table></div>
+    <tr><td>Quality, maintainability, scalability</td><td><b>Week 5</b> (quality attributes), <b>Week 3</b> (protect the quality of the application), <b>Week 10</b> (MVC keeps code maintainable; microservices scale).</td></tr>
+    <tr><td>Back-end skills: logic programming, accessing the database</td><td><b>Week 10 Monday</b>: server-side technology, the request cycle, MVC's Model talking to the database.</td></tr>
+    <tr><td>Back-end skill: implementing security; the security trait</td><td><b>Week 9</b> (HTTPS), <b>Week 10 Monday</b> (authentication middleware), <b>Week 10 Tuesday</b> (sessions, cookies, tokens).</td></tr>
+    <tr><td>Network intensiveness trait</td><td><b>Week 9</b>: protocols and the TCP/IP layers.</td></tr>
+    <tr><td>Web 1.0 static pages vs Web 2.0 dynamic content</td><td><b>Week 9</b>: static vs dynamic sites, HTML vs DHTML.</td></tr></tbody></table></div>
 
   <h3>Where the weeks sit in the process model</h3>
-  <p class="small">Week 4 shows the Web Engineering process model. My mapping of the weeks onto it (the slides do not draw this link): requirements work belongs to communication, risk work to planning, models and design to modelling.</p>
+  <p class="small">Week 4 shows the Web Engineering process model. My mapping of the weeks onto it (the slides do not draw this link): requirements work belongs to communication, risk work to planning, models and design to modelling, protocols and server code to construction.</p>
   <ol class="pm">
     <li class="w2"><b>Communication</b><span class="wk2">Week 2</span></li>
     <li class="w3"><b>Planning</b><span class="wk2">Week 3</span></li>
     <li class="w4"><b>Modelling</b> (analysis + design)<br><span class="wk2">Weeks 4 and 5</span></li>
-    <li class="later"><b>Construction</b>not yet in these weeks</li>
-    <li class="later"><b>Deployment</b>configuration comes in Week 6</li>
+    <li class="w7"><b>Construction</b><span class="wk2">Weeks 9 and 10</span></li>
+    <li class="later"><b>Deployment</b>configuration was Week 6 (not in your files); Week 9's HTTPS set-up touches it</li>
   </ol>
 
-  <h3>Five threads that run through all five weeks</h3>
+  <h3>Five threads that run through every week</h3>
   <p class="small">These links are my own summary of the slides, to show how the weeks connect. They are not slide text.</p>
-  <div class="tbl-wrap"><table><thead><tr><th>Thread</th><th class="t1">Week 1</th><th class="t2">Week 2</th><th class="t3">Week 3</th><th class="t4">Week 4</th><th class="t5">Week 5</th></tr></thead><tbody>
-    <tr><th>Process instead of improvisation</th><td>Informality, urgency and intuition replaced by systematic, phased work</td><td>Elicit, document, validate, manage</td><td>Identify, analyse, plan, monitor</td><td>Communication, planning, modelling, construction, deployment</td><td>A seven-step interface design workflow</td></tr>
-    <tr><th>Expect change</th><td>Iterative, continuous auditing</td><td>Requirements keep changing; Agile</td><td>Changing requirements are a project-scope risk</td><td>The prototype changes before the final interface</td><td>Refine layout and screens using aesthetic input</td></tr>
-    <tr><th>Keep the user in view</th><td>Front-end work: user flows, UI, features designed around user needs</td><td>Stakeholders; "That's not what I asked for"</td><td>Client expectations are hit by scope risks</td><td>User diagram: roles and access rights</td><td>User tasks; efficiency means the user's efficiency</td></tr>
-    <tr><th>Catch problems early</th><td>Minimise risks</td><td>Validation and verification</td><td>Prioritise by risk score, High and Critical first</td><td>Models and a prototype show it before it is built</td><td>Start from a rough prototype</td></tr>
-    <tr><th>Quality as the goal</th><td>Aim: quality, maintainability, scalability</td><td>Low user acceptance if requirements fail</td><td>Protect timeline, budget and application quality</td><td>Models make the intended quality explicit first (the class diagram guides the database)</td><td>Quality attributes and design goals</td></tr></tbody></table></div>
+  <div class="tbl-wrap"><table><thead><tr><th>Thread</th><th class="t1">Week 1</th><th class="t2">Week 2</th><th class="t3">Week 3</th><th class="t4">Week 4</th><th class="t5">Week 5</th><th class="t6">Week 9</th><th class="t7">Week 10 · Mon</th><th class="t8">Week 10 · Tue</th></tr></thead><tbody>
+    <tr><th>Process instead of improvisation</th><td>Informality, urgency and intuition replaced by systematic, phased work</td><td>Elicit, document, validate, manage</td><td>Identify, analyse, plan, monitor</td><td>Communication, planning, modelling, construction, deployment</td><td>A seven-step interface design workflow</td><td>Protocols are agreed rules: syntax, semantics, timing</td><td>A framework gives a standard structure (MVC) instead of raw code</td><td>A fixed token workflow: login, issue, store, send, verify</td></tr>
+    <tr><th>Expect change</th><td>Iterative, continuous auditing</td><td>Requirements keep changing; Agile</td><td>Changing requirements are a project-scope risk</td><td>The prototype changes before the final interface</td><td>Refine layout and screens using aesthetic input</td><td>Old standards (XHTML, XML) still have to be maintained</td><td>New microservices can be added without disrupting others</td><td>Pick the technique that fits the architecture</td></tr>
+    <tr><th>Keep the user in view</th><td>Front-end work: user flows, UI, features designed around user needs</td><td>Stakeholders; "That's not what I asked for"</td><td>Client expectations are hit by scope risks</td><td>User diagram: roles and access rights</td><td>User tasks; efficiency means the user's efficiency</td><td>Dynamic sites respond to the user's request at runtime</td><td>The client side handles the UI and interactivity</td><td>Remember preferences, the cart and the pages visited</td></tr>
+    <tr><th>Catch problems early</th><td>Minimise risks</td><td>Validation and verification</td><td>Prioritise by risk score, High and Critical first</td><td>Models and a prototype show it before it is built</td><td>Start from a rough prototype</td><td>TCP error-checks and resends lost packets</td><td>Middleware validates inputs before processing</td><td>Middleware verifies the token on every request</td></tr>
+    <tr><th>Quality as the goal</th><td>Aim: quality, maintainability, scalability</td><td>Low user acceptance if requirements fail</td><td>Protect timeline, budget and application quality</td><td>Models make the intended quality explicit first (the class diagram guides the database)</td><td>Quality attributes and design goals</td><td>HTTPS encrypts data</td><td>MVC is organised and maintainable; microservices scale</td><td>Cookies are an attack point (Yahoo!)</td></tr></tbody></table></div>
 
-  <h3>If you remember only five sentences</h3>
+  <h3>If you remember only eight sentences</h3>
   <ol class="five">
     <li><b>Week 1:</b> ad-hoc web projects fail (84% miss their objectives), so Web Engineering adds scientific, engineering and management discipline.</li>
     <li><b>Week 2:</b> agree what to build: elicit, document, validate and verify, manage change, and use Agile because change is constant.</li>
     <li><b>Week 3:</b> protect the plan: identify, analyse (probability x impact), plan and monitor risks, and respond by avoiding, mitigating, transferring or accepting.</li>
     <li><b>Week 4:</b> replace ambiguous words with models: user, class, use case, sequence diagrams and a prototype.</li>
     <li><b>Week 5:</b> turn the models into a usable design: goals, quality attributes, three interaction questions and an interface workflow.</li>
+    <li><b>Week 9:</b> protocols carry it across the network: four TCP/IP layers, TCP (reliable) or UDP (fast), and HTTP or encrypted HTTPS carrying HTML, XHTML or XML.</li>
+    <li><b>Week 10 Monday:</b> the server runs the logic: frameworks with MVC, routing and middleware, built as a monolith or as microservices.</li>
+    <li><b>Week 10 Tuesday:</b> HTTP is stateless, so sessions remember the user: session object, URL rewriting, hidden fields, cookies or tokens.</li>
   </ol>
 </section>
 
@@ -614,7 +1030,7 @@ PAGE = f'''<!DOCTYPE html>
   {cards_html}
 </section>
 </main>
-<footer class="foot"><p>Built from your Week 1 to 5 lecture slides. Pictures are cropped from those slides. Week 6 (configuration) is not covered.</p></footer>
+<footer class="foot"><p>Built from your Week 1 to 5, Week 9 and Week 10 (Monday and Tuesday) lecture slides. Pictures in Weeks 1 to 5 are cropped from those slides; Weeks 9 and 10 use redrawn diagrams only. Weeks 6 to 8 are not in your lecture folder, so they are not covered.</p></footer>
 <dialog id="lightbox" aria-label="Enlarged picture"><button type="button" class="close" aria-label="Close">Close</button><img alt=""></dialog>
 <script>
 {JS}
