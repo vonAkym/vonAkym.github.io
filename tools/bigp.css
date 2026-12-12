@@ -18,6 +18,7 @@
 .bigp thead th.t1 { background: color-mix(in srgb, #0b7a7c 22%, var(--card)); } .bigp thead th.t2 { background: color-mix(in srgb, #f0a500 26%, var(--card)); }
 .bigp thead th.t3 { background: color-mix(in srgb, #c93a32 20%, var(--card)); } .bigp thead th.t4 { background: color-mix(in srgb, #3a56d4 20%, var(--card)); }
 .bigp thead th.t5 { background: color-mix(in srgb, #9b2f94 20%, var(--card)); } .bigp thead th.t6 { background: color-mix(in srgb, #1f7a43 20%, var(--card)); }
+.bigp thead th.t7 { background: color-mix(in srgb, #b04a12 20%, var(--card)); } .bigp thead th.t8 { background: color-mix(in srgb, #0f6a9e 20%, var(--card)); }
 .bigp .five { margin: 12px 0 0; padding-left: 1.2rem; display: grid; gap: 6px; max-width: 78ch; }
 .bigp .five b { color: var(--ct); }
 .bigp .hpc { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
@@ -33,3 +34,4 @@
 
 /* six-step chain: three per row on wide screens, arrow dropped at the row end */
 @media (min-width: 1001px) { .chain.c6 { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 26px; } .chain.c6 li:nth-child(3)::after { content: none; } }
+@media (min-width: 1001px) { .chain.c8 { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 26px; } .chain.c8 li:nth-child(4)::after { content: none; } }
