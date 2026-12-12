@@ -42,7 +42,7 @@ cards = ''.join(card(s) for s in subjects)
 weeks = [('01', 'Why Web Engineering exists', 'Chaos meets discipline'), ('02', 'Requirements Engineering', 'Agree on the right thing'),
          ('03', 'Managing Risks', 'Find what could go wrong'), ('04', 'Modelling Web Applications', 'Replace words with pictures'),
          ('05', 'Web Application Design', 'Make it usable'), ('09', 'Technologies for Web Applications I', 'Protocols, HTTP and markup'),
-         ('10', 'Server-side technologies', 'Monday: MVC, routing, middleware'), ('10', 'Session management', 'Tuesday: make HTTP remember', '10-tue')]
+         ('10', 'Technologies for Web Applications II', 'Server side, MVC and sessions')]
 topics = [('01', 'Parallel and distributed computing', 'Why one core stalled'), ('02', 'Cloud computing', 'Rent computing like electricity'),
           ('03', 'Parallel architecture', 'What is inside a parallel machine'), ('04', 'Parallel software', 'The burden moves to the programmer'),
           ('05', 'Communication', 'How processes talk')]

@@ -31,5 +31,7 @@ Python 3 only, no packages needed.
 | `extra_cst.css` | CST435, CMT323 | Timelines, bars, layers, Flynn grid, calculator and similar components |
 | `bigp.css` | all notes pages | The "Big picture" section at the top of each page |
 | `script.js` | all notes pages | Flashcards flip and the image lightbox |
+| `cmt322_engage.py` | CMT322 | Quick-check, scenario and mock-test content plus the progress-bar markup |
+| `engage.js`, `engage.css` | CMT322 | Behaviour and look of the quizzes, scenarios, mock tests, mark-as-done and progress bar (localStorage) |
 
 Running a builder rewrites its page completely, so never hand-edit the generated HTML. See `CLAUDE.md` in the repo root for the rules and the checklist before pushing.
