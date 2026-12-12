@@ -75,7 +75,7 @@ Ask the owner first before: deleting files, changing the hub's look, adding imag
 
 ## Adding a new subject
 
-1. Get the lecture files from the owner's computer (`Desktop/File/USM/Y4S1/<code>/...` on their machine; they are not in this repo). Read all of them; some decks are image-heavy and need rendering.
+1. Get the lecture files from the owner's computer (`Desktop/File/USM/Y4S1/s1/<code>/...` on their machine; they are not in this repo). Read all of them; some decks are image-heavy and need rendering.
 2. Work out the storyline between topics first. Write the five Big picture sentences before building anything.
 3. Copy `tools/build_cst435.py` as the starting point (it uses the shared helpers). Put the subject's own data (mind maps, visuals, terms, questions, flashcards) in the new script.
 4. In `tools/build_hub.py`: flip the subject card to `ready=True` with `href='<code>/'`, add a topic list section, and update the counters (ready count and total flashcards).
