@@ -11,6 +11,7 @@ python3 tools/build_cse341.py   # cse341/index.html
 python3 tools/build_cat402.py   # cat402/index.html
 python3 tools/build_cpc357.py   # cpc357/index.html
 python3 tools/build_cat405.py   # cat405/index.html
+python3 tools/build_cse342.py   # cse342/index.html
 ```
 
 Python 3 only, no packages needed.
@@ -35,3 +36,5 @@ Python 3 only, no packages needed.
 | `engage.js`, `engage.css` | CMT322 | Behaviour and look of the quizzes, scenarios, mock tests, mark-as-done and progress bar (localStorage) |
 
 Running a builder rewrites its page completely, so never hand-edit the generated HTML. See `CLAUDE.md` in the repo root for the rules and the checklist before pushing.
+
+CSE342 files: `build_cse342.py` builds `cse342/index.html` (Topics 1 to 3, same SVG helpers as CSE341, CSS `style.css` + `extra_cst.css` + `bigp.css` + `extra_cmt323.css` + `engage.css`). `cse342_engage.py` holds its quick checks, scenarios and mock tests (localStorage key `storymode-cse342-v1`) and uses `engage_lib.py` for the markup. `engage_lib.py` is the shared engagement markup (same file as in the CST435 change).
