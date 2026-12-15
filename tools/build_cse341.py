@@ -3,15 +3,20 @@
 plus the supplementary "views" deck. Content rules: only what is in the decks; anything that is my own summary,
 example or reading is labelled on the page. Diagrams are redrawn as inline SVG, not copied from the slides.
 
-Six topics, one per lecture deck (the decks themselves call them Topic 1 and Topic 2 Parts 1 and 2):
+Fourteen topics, one per lecture deck (the decks themselves call them Topic 1 and Topic 2 Parts 1 and 2):
   Topic 1 = Lecture 1 (what is architecture), Topic 2 = Lecture 2 (why it matters, documenting, 4+1 views),
   Topic 3 = Lecture 3 (general architectural styles), Topic 4 = Lecture 4 (module views, first four module styles),
   Topic 5 = Lecture 5 (aspects and data model styles), Topic 6 = Lecture 6 (C&C and allocation styles).
-The supplementary "views" deck (example figures only) has its own section, id="supplement"."""
+  Topics 7 to 14 = decks 7.pdf to 14.pdf (added 14 Dec 2026; course Topics 3, 4 and 5), in cse341_more.py.
+The supplementary "views" deck (example figures only) has its own section, id="supplement".
+Quick checks, scenarios and mock tests (CSE342 format, asked for on 15 Dec 2026) are in cse341_engage.py."""
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)  # repo root (the folder that GitHub Pages serves)
 from notes_lib import mindmap, terms, psn, qa, week, E
+from cse341_engage import quiz, scenario, mock, done_button, progress_bar
+from engage_lib import flashcards
+import cse341_more as M
 
 OUT = os.path.join(ROOT, 'cse341')
 os.makedirs(OUT, exist_ok=True)
@@ -617,8 +622,8 @@ story = [
   'All six module styles are static. None of them shows how the system behaves while it runs.'),
  (6, 'Runtime and allocation styles', 'We must reason about running behaviour, and about where things live and who builds them.',
   'C&amp;C styles (call-return, data flow, event-based, repository) and allocation styles (deployment, install, work assignment).',
-  'The slides stop here and do not say how to choose among styles for a given system. That question is not answered in the files.'),
-]
+  'The architecture is described. But how do we design the inside of each part so it can be built?'),
+] + M.STORY
 story_html = '<ol class="story">' + ''.join(
     f'<li class="w{n}"><a href="#week-{n}"><span class="wk">Topic {n}</span><h3>{t}</h3>'
     f'<p><b>Problem</b>{p}</p><p><b>Fix</b>{s}</p><p class="but"><b>But then</b>{b}</p></a></li>' for n, t, p, s, b in story) + '</ol>'
@@ -646,6 +651,9 @@ traps = [
  'Copy-migrates-to <b>keeps</b> the original; migrates-to moves it.',
  'Slide questions and exercises mostly have <b>no model answers</b>. Answers on this page that go beyond the slides are labelled "my own".',
 ]
+numbers += M.NUMBERS
+numbers_html = '<ul class="nums">' + ''.join(f'<li><b>{a}</b><span>{b}</span></li>' for a, b in numbers) + '</ul>'
+traps += M.TRAPS
 traps_html = '<ul class="traps">' + ''.join(f'<li>{t}</li>' for t in traps) + '</ul>'
 cards = [
  ('Define software architecture', 'A set of software structures: elements, relations among them, and properties of both. An abstraction showing public details only.'),
@@ -677,36 +685,50 @@ cards = [
  ('Three allocation styles', 'Deployment (software to hardware), install (components to files and folders), work assignment (modules to teams).'),
  ('Migrates-to vs copy-migrates-to', 'Migrates-to moves a software element to another processor. Copy-migrates-to sends a copy and keeps the original.'),
 ]
-cards_html = '<div class="cards" id="cards">' + ''.join(
-    f'<button class="card" type="button" aria-pressed="false"><span class="front">{q}</span><span class="back">{a}</span></button>' for q, a in cards) + '</div>'
+cards += M.CARDS
+cards_html = flashcards(cards)
 N_CARDS = len(cards)
 
+def W(n, *a):
+    return week(n, *a, mid=quiz(n) + scenario(n), end=mock(n, f'Topic {n}') + done_button(n, f'Topic {n}'))
+
+
+BLURB = {7: 'Deck 7 (course Topic 3, part 1): design versus architecture, the design process and the first three techniques.',
+         8: 'Deck 8 (course Topic 3, part 2): decomposition, separation, sufficiency, SOLID, KISS, YAGNI, DRY.',
+         9: 'Deck 9 (course Topic 3, part 3): distributed systems and six other design issues.',
+         10: 'Deck 10 (course Topic 4, part 1): quality attributes and models, reviews, static analysis, simulation and prototyping.',
+         11: 'Deck 11 (course Topic 4, guest talk): social cues, culture and care in interface design.',
+         12: 'Deck 12 (course Topic 4, part 2): size metrics (LOC, function points) and complexity metrics.',
+         13: 'Deck 13 (course Topic 5, static views): models, class, object, component, deployment, CRC, ERD.',
+         14: 'Deck 14 (course Topic 5, dynamic views): activity, collaboration, sequence, state chart, DFD, decision table.'}
+more_weeks = ''.join(W(n, '', t, BLURB[n], psn(p, f, b), M.MAPS[n], M.VIS[n], M.TERMS[n], M.BOSS[n]) for n, t, p, f, b in M.STORY)
+
 weeks_html = ''.join([
- week(1, '', 'What is software architecture?', 'Structures, views and the three categories of structure.',
+ W(1, '', 'What is software architecture?', 'Structures, views and the three categories of structure.',
       psn('Software is too big to reason about from the code alone, and different people need different pictures.',
           'See architecture as an abstraction made of structures (module, C&amp;C, allocation). Architects design structures and document views of them.',
           'Why is this worth doing? And one picture still will not suit every reader.'), MAPS[1], w1_vis, w1_terms, w1_boss),
- week(2, '', 'Why it matters, and how to document it', 'Quality attributes, documentation and the 4+1 view model.',
+ W(2, '', 'Why it matters, and how to document it', 'Quality attributes, documentation and the 4+1 view model.',
       psn('Quality depends on the architecture, and stakeholders need to understand it.',
           'Document it for education, communication and analysis, with several views, for example the 4+1 model.',
           'Designers keep hitting the same problems. Are there proven shapes to reuse?'), MAPS[2], w2_vis, w2_terms, w2_boss),
- week(3, '', 'Architectural styles', 'Nine general styles, with client-server, EDA and layered looked at more closely.',
+ W(3, '', 'Architectural styles', 'Nine general styles, with client-server, EDA and layered looked at more closely.',
       psn('Some design choices keep producing better systems; naming them saves time.',
           'A style = components, connectors, constraints and semantic models. Nine styles from client-server to pipe-and-filter.',
           'One line per style cannot document a real system. We need elements, relations and constraints, starting with the code.'), MAPS[3], w3_vis, w3_terms, w3_boss),
- week(4, '', 'Module views and four styles', 'What a module view is, then decomposition, uses, generalization and layered.',
+ W(4, '', 'Module views and four styles', 'What a module view is, then decomposition, uses, generalization and layered.',
       psn('We need a static picture of the code: what belongs where, who may use whom.',
           'Module views with is-part-of, depends-on and is-a, and the first four styles: decomposition, uses, generalization, layered.',
           'Two styles are still missing: code that crosscuts modules, and the data the system stores.'), MAPS[4], w4_vis, w4_terms, w4_boss),
- week(5, '', 'Aspects and data model', 'The last two module styles: crosscutting concerns and data entities.',
+ W(5, '', 'Aspects and data model', 'The last two module styles: crosscutting concerns and data entities.',
       psn('Logging, security and transactions are needed in many modules, and the stored data needs a model.',
           'The aspects style moves crosscutting code into aspect modules; the data model style shows data entities and how they relate.',
           'All six module styles are static, so none shows the system running.'), MAPS[5], w5_vis, w5_terms, w5_boss),
- week(6, '', 'Runtime and allocation styles', 'Component-and-connector styles, then the three allocation styles.',
+ W(6, '', 'Runtime and allocation styles', 'Component-and-connector styles, then the three allocation styles.',
       psn('We need to reason about running behaviour, and about where software lives and who builds it.',
           'C&amp;C styles in four categories (call-return, data flow, event-based, repository) and three allocation styles (deployment, install, work assignment).',
-          'The slides stop here. How to choose among the styles for a given system is not covered in the files.'), MAPS[6], w6_vis, w6_terms, w6_boss),
-])
+          'The architecture is described. How do we design the inside of each part so it can be built?'), MAPS[6], w6_vis, w6_terms, w6_boss),
+]) + more_weeks
 
 supplement_html = '''
 <section id="supplement" class="band wx">
@@ -764,11 +786,14 @@ supplement_html = '''
   </figure>
   <p class="small"><b>Note:</b> the first slide in the deck (slide 28) is only the title, <i>Supplemental Material: Examples of Views</i>.</p>
 </section>'''
-nav = '<a class="wx" href="#big-picture">Big picture</a>' + ''.join(f'<a class="w{n}" href="#week-{n}">Topic {n}</a>' for n in range(1, 7)) + '<a class="wx" href="#supplement">Supplement</a><a class="wx" href="#cheat-sheet">Cheat sheet</a><a class="wx" href="#drill">Flashcards</a>'
+nav = '<a class="wx" href="#big-picture">Big picture</a>' + ''.join(f'<a class="w{n}" href="#week-{n}">Topic {n}</a>' for n in range(1, 15)) + '<a class="wx" href="#supplement">Supplement</a><a class="wx" href="#cheat-sheet">Cheat sheet</a><a class="wx" href="#drill">Flashcards</a>'
 
 CSS = (open(os.path.join(HERE, 'style.css')).read() + open(os.path.join(HERE, 'extra_cst.css')).read()
-       + open(os.path.join(HERE, 'bigp.css')).read() + open(os.path.join(HERE, 'extra_cmt323.css')).read())
-JS = open(os.path.join(HERE, 'script.js')).read()
+       + open(os.path.join(HERE, 'bigp.css')).read() + open(os.path.join(HERE, 'extra_cmt323.css')).read()
+       + open(os.path.join(HERE, 'extra_cse341.css')).read() + open(os.path.join(HERE, 'engage.css')).read())
+JS = open(os.path.join(HERE, 'script.js')).read() + open(os.path.join(HERE, 'engage.js')).read()
+
+CHAIN_MORE = ''.join(f'<li class="w{n}"><span class="tn">Topic {n}</span><b>{t}</b><span class="kw">{k}</span><span class="bridge">{b}</span></li>' for n, t, k, b in M.CHAIN)
 
 PAGE = f'''<!DOCTYPE html>
 <html lang="en">
@@ -792,43 +817,39 @@ PAGE = f'''<!DOCTYPE html>
   <a class="back" href="../">&larr; All subjects</a>
   <img class="subj" src="../assets/subjects/cse341.svg" width="96" height="96" alt="">
   <p class="eyebrow">CSE341 · Software Architecture and Design</p>
-  <h1>Topics 1 to 6, as one story</h1>
-  <p class="lead">Every topic exists because the one before it left a gap. Read it as <b>problem, solution, new problem</b>, and the facts hang together.</p>
+  <h1>Topics 1 to 14, as one story</h1>
+  <p class="lead">Every topic exists because the one before it left a gap. Read it as <b>problem, solution, new problem</b>, and the facts hang together. Every topic ends with a <b>quick check</b>, a <b>"You're the engineer"</b> scenario, boss-fight questions and a <b>mock test</b>; your progress is saved in this browser.</p>
   <nav class="jump" aria-label="Jump to a section">{nav}</nav>
 </header>
+{progress_bar()}
 <main>
 
 <section id="big-picture" class="bigp wx">
   <h2 class="sec">Big picture: read this first</h2>
-  <p class="headsup"><b>One question runs through all six topics:</b> how do we describe a software system so that builders, managers and customers can reason about it before and while it is built? Topic 1 says an architecture is a set of structures. Topic 2 says why it matters and why you need several views. Topic 3 names the styles designers reuse. Topics 4 and 5 then spell out the module styles (the code), and Topic 6 the running system (C&amp;C) and where it lives (allocation).</p>
+  <p class="headsup"><b>One question runs through all fourteen topics:</b> how do you design and document a software system so that others can use it, maintain it and build it? (Topic 13&rsquo;s deck states this question for the whole course.) Topics 1 to 6 describe the architecture: structures, views and styles. Topics 7 to 9 design the inside of each part and deal with the issues real systems meet. Topics 10 to 12 check the design&rsquo;s quality, from review techniques to human-feeling interfaces to numbers. Topics 13 and 14 give the standard notations to write it all down, which brings us back to Topic 1&rsquo;s views.</p>
   <h3>The chain: each topic fixes a gap the last one left</h3>
-  <ol class="chain c6">
-    <li class="w1"><span class="tn">Topic 1</span><b>What is architecture?</b><span class="kw">Structures, abstraction, views, module / C&amp;C / allocation</span><span class="bridge">But why bother, and one picture is not enough &hellip;</span></li>
-    <li class="w2"><span class="tn">Topic 2</span><b>Why it matters, how to document it</b><span class="kw">Quality attributes, documentation, 4+1 views</span><span class="bridge">But designers keep meeting the same problems &hellip;</span></li>
-    <li class="w3"><span class="tn">Topic 3</span><b>Architectural styles</b><span class="kw">Nine general styles: client-server, EDA, layered, SOA, microservice &hellip;</span><span class="bridge">But a name is not a design; each style needs detail &hellip;</span></li>
-    <li class="w4"><span class="tn">Topic 4</span><b>Module views and four styles</b><span class="kw">Decomposition, uses, generalization, layered</span><span class="bridge">But two module styles are still missing &hellip;</span></li>
-    <li class="w5"><span class="tn">Topic 5</span><b>Aspects and data model</b><span class="kw">Crosscutting concerns, data entities</span><span class="bridge">But all module views are static; what happens at runtime? &hellip;</span></li>
-    <li class="w6"><span class="tn">Topic 6</span><b>Runtime and allocation styles</b><span class="kw">C&amp;C: call-return, data flow, event-based, repository. Allocation: deployment, install, work assignment</span><span class="bridge">The slides stop here: choosing a style is not covered.</span></li>
+  <ol class="chain c14">
+    <li class="w1"><span class="tn">Topic 1</span><b>What is architecture?</b><span class="kw">Structures, abstraction, views, module / C&amp;C / allocation</span><span class="bridge">But why bother, and one picture is not enough &hellip;</span></li><li class="w2"><span class="tn">Topic 2</span><b>Why it matters, how to document it</b><span class="kw">Quality attributes, documentation, 4+1 views</span><span class="bridge">But designers keep meeting the same problems &hellip;</span></li><li class="w3"><span class="tn">Topic 3</span><b>Architectural styles</b><span class="kw">Nine general styles: client-server, EDA, layered, SOA, microservice &hellip;</span><span class="bridge">But a name is not a design; each style needs detail &hellip;</span></li><li class="w4"><span class="tn">Topic 4</span><b>Module views and four styles</b><span class="kw">Decomposition, uses, generalization, layered</span><span class="bridge">But two module styles are still missing &hellip;</span></li><li class="w5"><span class="tn">Topic 5</span><b>Aspects and data model</b><span class="kw">Crosscutting concerns, data entities</span><span class="bridge">But all module views are static; what happens at runtime? &hellip;</span></li><li class="w6"><span class="tn">Topic 6</span><b>Runtime and allocation styles</b><span class="kw">C&amp;C: call-return, data flow, event-based, repository. Allocation: deployment, install, work assignment</span><span class="bridge">But how do we design the inside of each part? &hellip;</span></li>{CHAIN_MORE}
   </ol>
 
-  <h3>How Topic 1 connects to Topic 6</h3>
-  <p class="small">Topic 1 lists three kinds of structure and the questions each answers. Topics 4 to 6 are those three kinds again, one by one: module structures become the six module styles (Topics 4 and 5), C&amp;C structures become the C&amp;C styles and allocation structures become the three allocation styles (both Topic 6). Topic 3 is the bridge, because it shows the same styles in short form and tags some of them module (layered) and some C&amp;C (data-centered, SOA).</p>
-  <div class="promise tbl-wrap"><table><thead><tr><th>Topic 1 raised &hellip;</th><th>Answered in &hellip;</th></tr></thead><tbody>
-    <tr><td>Module structures and their questions</td><td><b>Topics 4 and 5</b> (six module styles).</td></tr>
-    <tr><td>C&amp;C structures and their questions</td><td><b>Topic 6</b> (four categories, five styles).</td></tr>
-    <tr><td>Allocation structures</td><td><b>Topic 6</b> (deployment, install, work assignment).</td></tr>
-    <tr><td>Structure vs view, and several views</td><td><b>Topic 2</b> (4+1 views).</td></tr>
-    <tr><td>Quality attributes</td><td><b>Topic 2</b> (what each needs). <b>Topics 4 to 6</b> (each style says what it is for).</td></tr></tbody></table></div>
+  <h3>How Topic 1 connects to Topic 14</h3>
+  <p class="small">Topic 1 says architects <b>design structures and document views</b> of them. Topics 4 to 6 list the views (module, C&amp;C, allocation). Topics 13 and 14 are the notations you draw those views with: class and package diagrams for module views, component and sequence diagrams for C&amp;C views, deployment diagrams for allocation views. This mapping is my own link; the decks do not draw it.</p>
+  <div class="promise tbl-wrap"><table><thead><tr><th>Earlier topic raised &hellip;</th><th>Answered in &hellip;</th></tr></thead><tbody>
+    <tr><td>Module, C&amp;C and allocation structures (Topic 1)</td><td><b>Topics 4 to 6</b> (styles) and <b>Topics 13 and 14</b> (the diagrams that draw them).</td></tr>
+    <tr><td>Quality attributes (Topic 2)</td><td><b>Topic 10</b> (quality models and evaluation) and <b>Topic 12</b> (measures).</td></tr>
+    <tr><td>Coupling limits change (Topic 2)</td><td><b>Topic 7</b> (low coupling, high cohesion) and <b>Topic 12</b> (CBO, LCOM).</td></tr>
+    <tr><td>Layered and client-server styles (Topic 3)</td><td><b>Topic 8</b> (three-level separation) and <b>Topic 9</b> (distributed components, broker).</td></tr>
+    <tr><td>Data model style (Topic 5)</td><td><b>Topic 8</b> (primitiveness), <b>Topic 9</b> (persistence) and <b>Topic 13</b> (ERD).</td></tr></tbody></table></div>
 
-  <h3>Four threads that run through all six topics</h3>
+  <h3>Four threads that run through all fourteen topics</h3>
   <p class="small">These links are my own summary of the slides, to show how the topics connect. They are not slide text.</p>
-  <div class="tbl-wrap"><table><thead><tr><th>Thread</th><th class="t1">Topic 1</th><th class="t2">Topic 2</th><th class="t3">Topic 3</th><th class="t4">Topic 4</th><th class="t5">Topic 5</th><th class="t6">Topic 6</th></tr></thead><tbody>
-    <tr><th>Structure vs view</th><td>Defined</td><td>4+1 views</td><td>Styles are patterns of structure</td><td>Module views</td><td>Module views (aspects, data)</td><td>C&amp;C and allocation views</td></tr>
-    <tr><th>Quality attributes</th><td>Architecture enables or inhibits them</td><td>Performance, modifiability, security, scalability</td><td>Benefits listed per style</td><td>Modifiability and portability</td><td>Modifiability</td><td>Performance, security, availability</td></tr>
-    <tr><th>Audience</th><td>Stakeholders</td><td>Education, communication, analysis</td><td>Designer</td><td>New developers, planners</td><td>Developers, data designers</td><td>Testers, operators, managers</td></tr>
-    <tr><th>Layered and SOA</th><td>&ndash;</td><td>&ndash;</td><td>Layered and SOA introduced</td><td>Layered as a module style</td><td>&ndash;</td><td>SOA as a C&amp;C style</td></tr></tbody></table></div>
+  <div class="tbl-wrap"><table><thead><tr><th>Thread</th><th class="t1">T1&ndash;2 Architecture</th><th class="t3">T3&ndash;6 Styles</th><th class="t7">T7&ndash;9 Design</th><th class="t10">T10&ndash;12 Quality</th><th class="t13">T13&ndash;14 Notations</th></tr></thead><tbody>
+    <tr><th>Structure vs behaviour</th><td>Structures and views</td><td>Module (static) vs C&amp;C (runtime)</td><td>Structure principles, then concurrency and events</td><td>Static analysis vs simulation</td><td>Static vs dynamic views</td></tr>
+    <tr><th>Quality</th><td>Architecture decides it</td><td>Each style says what it is for</td><td>Coupling, cohesion, error handling</td><td>Models, reviews, humanising, metrics</td><td>Diagrams let others check it</td></tr>
+    <tr><th>The CRS / X-Rent example</th><td>&ndash;</td><td>&ndash;</td><td>Car hierarchy, packages, timing</td><td>Quality table, FP form, setCust()</td><td>ERD, CRC, activity, sequence, decision table</td></tr>
+    <tr><th>Audience</th><td>Stakeholders</td><td>Developers, testers, managers</td><td>Programmers and teams</td><td>Reviewers, users, managers</td><td>Everyone who builds from it</td></tr></tbody></table></div>
 
-  <h3>If you remember only six sentences</h3>
+  <h3>If you remember only fourteen sentences</h3>
   <ol class="five">
     <li><b>Topic 1:</b> software architecture is a set of structures, an abstraction that shows public details, and there are three kinds: module, component-and-connector and allocation.</li>
     <li><b>Topic 2:</b> architecture decides quality attributes, so document it, and use several views such as the 4+1 model because one picture suits no one.</li>
@@ -836,6 +857,14 @@ PAGE = f'''<!DOCTYPE html>
     <li><b>Topic 4:</b> module views show the static code through is-part-of, depends-on and is-a, in four styles: decomposition, uses, generalization and layered.</li>
     <li><b>Topic 5:</b> the last two module styles are aspects, for crosscutting concerns, and the data model, for data entities.</li>
     <li><b>Topic 6:</b> C&amp;C styles show runtime behaviour in four categories, and allocation styles map software to hardware, files and teams.</li>
+    <li><b>Topic 7:</b> design implements the architecture as a problem-solving process, guided by abstraction, encapsulation, and low coupling with high cohesion.</li>
+    <li><b>Topic 8:</b> decompose early, separate interface, logic and data, store nothing derivable, and follow SOLID, KISS, YAGNI and DRY.</li>
+    <li><b>Topic 9:</b> distributed systems raise six issues: concurrency, events, distribution of components, errors, interaction and data persistence.</li>
+    <li><b>Topic 10:</b> define quality with attributes and models, then check it with reviews, static analysis, simulation and prototyping.</li>
+    <li><b>Topic 11:</b> humanise interfaces with social cues, cultural awareness and care for accessibility, privacy and safety.</li>
+    <li><b>Topic 12:</b> measure size with LOC and function points (FP = UFP &times; VAF) and complexity with V(G) = e &minus; n + 2.</li>
+    <li><b>Topic 13:</b> static notations (class and object, component, deployment, CRC, ERD) show structure.</li>
+    <li><b>Topic 14:</b> dynamic notations (activity, collaboration, sequence, state chart, DFD, decision table) show behaviour.</li>
   </ol>
 </section>
 
@@ -855,11 +884,12 @@ PAGE = f'''<!DOCTYPE html>
 </section>
 <section id="drill" class="band wx">
   <h2 class="sec">Flashcards</h2>
-  <p class="small">Tap a card to flip it. Say the answer out loud before you flip.</p>
+  <p class="small">Tap a card to flip it. Say the answer out loud before you flip. Press <b>I know this</b> when you have it, and it counts on the progress bar.</p>
   {cards_html}
 </section>
 </main>
-<footer class="foot"><p>Built from the CSE341 (CKS221) Software Architecture and Design lecture decks, Lectures 1 to 6, one topic each, plus the supplementary views deck as its own section. The slides belong to their lecturers and publishers; this page is a student&rsquo;s own summary. The diagrams are redrawn, except the figures in the Supplement section, which are cropped from the supplementary deck. Items marked "my own" are not from the slides. Topic numbers here group the lectures as: Topic 1 = Lecture 1, Topic 2 = Lecture 2, Topic 3 = Lecture 3, Topic 4 = Lectures 4 and 5, Topic 5 = Lecture 6 and the supplement.</p></footer>
+<footer class="foot"><p>Built from the CSE341 (CKS221) Software Architecture and Design lecture decks: Lectures 1 to 6 and decks 7 to 14, one topic each (decks 7 to 14 are the course&rsquo;s Topics 3, 4 and 5; deck 11 is the guest talk on humanising interfaces), plus the supplementary views deck as its own section. The slides belong to their lecturers and publishers; this page is a student&rsquo;s own summary. Diagrams in Topics 1 to 6 are redrawn. Pictures marked "Lecture slide" in Topics 7 to 14 and the Supplement figures are cropped from the slides. Items marked "my own" are not from the slides. Quizzes, scenarios and mock tests use only facts on this page; scenarios are my own practice stories.</p></footer>
+<dialog id="lightbox" aria-label="Enlarged picture"><button type="button" class="close" aria-label="Close">Close</button><img alt=""></dialog>
 <script>
 {JS}
 </script>
