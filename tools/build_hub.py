@@ -61,7 +61,11 @@ rows3 = ''.join(f'<li><a href="cmt323/#week-{int(n)}"><span class="wn">Week {n}<
 topics5 = [('01', 'What is software architecture?', 'Structures and views'), ('02', 'Why it matters, how to document it', 'Quality and the 4+1 views'),
            ('03', 'Architectural styles', 'Reusable shapes of systems'), ('04', 'Module views and four styles', 'Decomposition, uses, generalization, layered'),
            ('05', 'Aspects and data model', 'The last two module styles'),
-           ('06', 'Runtime and allocation styles', 'Behaviour, hardware and teams')]
+           ('06', 'Runtime and allocation styles', 'Behaviour, hardware and teams'),
+           ('07', 'Design fundamentals', 'From architecture to classes'), ('08', 'More design principles', 'Decompose, separate, SOLID'),
+           ('09', 'Other design issues', 'Concurrency, events, errors, data'), ('10', 'Quality and evaluation', 'Reviews, analysis, prototypes'),
+           ('11', 'Humanising interfaces', 'Social cues, culture, care'), ('12', 'Design measures', 'Function points and complexity'),
+           ('13', 'Static notations', 'Class, component, CRC, ERD'), ('14', 'Dynamic notations', 'Activity, sequence, DFD, decisions')]
 rows5 = ''.join(f'<li><a href="cse341/#week-{int(n)}"><span class="wn">Topic {n}</span><span class="wt">{t}</span><span class="wd">{d}</span>'
                 f'<span class="wa">{svg(ARROW, 20, 2)}</span></a></li>' for n, t, d in topics5)
 topics6 = [('01', 'Course overview', 'Coursework and the map'), ('02', 'The Augmented Marketer', 'Stay valuable with GenAI'),
@@ -427,7 +431,7 @@ PAGE = f'''<!DOCTYPE html>
   <div class="halo" data-loop><span class="orb big" aria-hidden="true"></span><span class="orbit" aria-hidden="true"><span class="sx"><span class="sy"><i class="dot"></i></span></span></span><span class="orbit two" aria-hidden="true"><span class="sx"><span class="sy"><i class="dot"></i></span></span></span></div>
 </div>
 <div class="wrap"><div class="stats">
-  <div><b>08</b><span>Subjects</span></div><div><b>08</b><span>Ready now</span></div><div><b>255</b><span>Flashcards</span></div>
+  <div><b>08</b><span>Subjects</span></div><div><b>08</b><span>Ready now</span></div><div><b>275</b><span>Flashcards</span></div>
 </div></div></section>
 
 <section class="s" id="method"><div class="wrap">
@@ -467,8 +471,8 @@ PAGE = f'''<!DOCTYPE html>
 
 <section class="s" id="topics-cse341"><div class="wrap">
   <p class="kicker">CSE341 · Software Architecture and Design</p>
-  <h2>Six topics, one chain.</h2>
-  <p class="sub">Each topic starts from the gap the last one left behind. Jump straight in. The <a href="cse341/#supplement">supplement of example views</a> has its own section.</p>
+  <h2>Fourteen topics, one chain.</h2>
+  <p class="sub">Each topic starts from the gap the last one left behind, with quick checks and a mock test at the end. Jump straight in. The <a href="cse341/#supplement">supplement of example views</a> has its own section.</p>
   <ul class="weeks">{rows5}</ul>
 </div></section>
 
