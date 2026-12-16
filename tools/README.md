@@ -12,6 +12,7 @@ python3 tools/build_cat402.py   # cat402/index.html
 python3 tools/build_cpc357.py   # cpc357/index.html
 python3 tools/build_cat405.py   # cat405/index.html
 python3 tools/build_cse342.py   # cse342/index.html
+python3 tools/build_cse441.py   # cse441/index.html
 ```
 
 Python 3 only, no packages needed.
@@ -42,3 +43,5 @@ Python 3 only, no packages needed.
 Running a builder rewrites its page completely, so never hand-edit the generated HTML. See `CLAUDE.md` in the repo root for the rules and the checklist before pushing.
 
 CSE342 files: `build_cse342.py` builds `cse342/index.html` (Topics 1 to 3, same SVG helpers as CSE341, CSS `style.css` + `extra_cst.css` + `bigp.css` + `extra_cmt323.css` + `engage.css`). `cse342_engage.py` holds its quick checks, scenarios and mock tests (localStorage key `storymode-cse342-v1`) and uses `engage_lib.py` for the markup. `engage_lib.py` is the shared engagement markup (same file as in the CST435 change).
+
+CSE441 files: `build_cse441.py` builds `cse441/index.html` (Topic 5 in Parts 1 to 5, same helpers and CSS as CSE342). `cse441_engage.py` holds its quick checks, scenarios and mock tests (localStorage key `storymode-cse441-v1`).
