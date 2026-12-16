@@ -30,6 +30,8 @@ subjects = [
       text='Six topics, one per lecture, told as one story: from what architecture is to how views and styles describe it. Plus a supplement of example views.'),
  dict(n='0008', code='CSE342', title='Dependable Software Systems Engineering', hue='#ff8f3c', ready=True, href='cse342/',
       text='Three topics told as one story: from the four ways to deal with faults to Byzantine agreement and the redundancy that keeps systems running. With quick checks, mock tests and progress tracking.'),
+ dict(n='0009', code='CSE441', title='Software Processes and Quality Assurance', hue='#5ab8ff', ready=True, href='cse441/',
+      text='Topic 5 (Weeks 9 and 10) in five parts, told as one story: from judging a process model to improving it, managing quality and measuring maturity with CMMI and SPICE. With quick checks, mock tests and progress tracking.'),
 ]
 def card(s):
     state = '<span class="state on"><i></i>Ready</span>' if s['ready'] else '<span class="state"><i></i>Coming soon</span>'
@@ -39,7 +41,24 @@ def card(s):
     if s['ready']:
         return f'<li data-loop><a class="proj ready" href="{s["href"]}">{body}<span class="more">Open notes {svg(ARROW, 18, 2.2)}</span></a></li>'
     return f'<li data-loop><div class="proj soon">{body}</div></li>'
-cards = ''.join(card(s) for s in subjects)
+# Semester groups, in the order the owner's folders are laid out (owner's request, 16 Dec 2026):
+# the IMAN folder's subjects are Year 3 Semester 1 (Software Engineering), the rest are Year 4 Semester 1.
+# The DARWISH folder's subjects are Year 4 Semester 1, Software Engineering.
+SEM = {'CMT323': 'y3s1-se', 'CSE341': 'y3s1-se', 'CSE342': 'y3s1-se', 'CSE441': 'y4s1-se'}
+groups = [('y4s1', 'Y4S1', 'Year 4, Semester 1'),
+          ('y4s1-se', 'Y4S1 (SE)', 'Year 4, Semester 1 · Software Engineering'),
+          ('y3s1-se', 'Y3S1 (SE)', 'Year 3, Semester 1 · Software Engineering')]
+def group_html(gid, label, long):
+    items = [s for s in subjects if SEM.get(s['code'], 'y4s1') == gid]
+    if not items:
+        return ''
+    n = len(items)
+    return (f'<div class="sem" id="sem-{gid}"><h3 class="semh"><span class="semt">{label}</span>'
+            f'<span class="semd">{long} · {n} subject{"s" if n != 1 else ""}</span></h3>'
+            f'<ul class="projects">{"".join(card(s) for s in items)}</ul></div>')
+cards = ''.join(group_html(*g) for g in groups)
+sem_nav = ''.join(f'<a href="#sem-{g}">{l}</a>' for g, l, _ in groups
+                  if any(SEM.get(s['code'], 'y4s1') == g for s in subjects))
 
 weeks = [('01', 'Why Web Engineering exists', 'Chaos meets discipline'), ('02', 'Requirements Engineering', 'Agree on the right thing'),
          ('03', 'Managing Risks', 'Find what could go wrong'), ('04', 'Modelling Web Applications', 'Replace words with pictures'),
@@ -85,6 +104,13 @@ topics9 = [('01', 'Dealing with faults', 'Avoid, eliminate, tolerate, forecast')
            ('03', 'Degradation faults and software', 'Redundancy that keeps service')]
 rows9 = ''.join(f'<li><a href="cse342/#week-{int(n)}"><span class="wn">Topic {n}</span><span class="wt">{t}</span><span class="wd">{d}</span>'
                 f'<span class="wa">{svg(ARROW, 20, 2)}</span></a></li>' for n, t, d in topics9)
+parts10 = [('01', 'Week 9', 'Quality of processes and models', 'SIQ: syntactic, semantic, pragmatic'),
+           ('02', 'Week 9', 'Guidelines for good process models', 'Guidelines of modelling and 7PMG'),
+           ('03', 'Week 9', 'Software process improvement', 'Goals, culture, cycle, Manifesto'),
+           ('04', 'Week 10', 'Quality management', 'PDCA, QA, certification, TQM'),
+           ('05', 'Week 10', 'Maturity models, CMMI and SPICE', 'SCAMPI A, B, C and SPICE')]
+rows10 = ''.join(f'<li><a href="cse441/#week-{int(n)}"><span class="wn">{w} · Part {n}</span><span class="wt">{t}</span><span class="wd">{d}</span>'
+                 f'<span class="wa">{svg(ARROW, 20, 2)}</span></a></li>' for n, w, t, d in parts10)
 rows7 = ''.join(f'<li><a href="cpc357/#week-{int(n)}"><span class="wn">Topic {n}</span><span class="wt">{t}</span><span class="wd">{d}</span>'
                 f'<span class="wa">{svg(ARROW, 20, 2)}</span></a></li>' for n, t, d in topics7)
 rows = ''.join(f'<li><a href="cmt322/#week-{w[3] if len(w) > 3 else int(w[0])}"><span class="wn">Week {w[0]}</span><span class="wt">{w[1]}</span><span class="wd">{w[2]}</span>'
@@ -207,6 +233,16 @@ h2 { margin: 0 0 14px; font: 400 clamp(1.9rem, 4.6vw, 3.6rem)/1.08 var(--display
 .proj h3 { margin: 6px 0 0; font: 400 1.25rem/1.2 var(--display); letter-spacing: -.02em; }
 .proj p { margin: 0; color: var(--muted); font-size: .98rem; }
 .more { display: inline-flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 6px; font-weight: 700; font-size: .82rem; letter-spacing: .1em; text-transform: uppercase; color: var(--violet-soft); }
+
+/* semester groups */
+.semnav { display: flex; flex-wrap: wrap; gap: 10px; margin: -20px 0 40px; }
+.semnav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); text-decoration: none; font: 500 .8rem var(--display); letter-spacing: .06em; transition: border-color .2s, background-color .2s; }
+.sem { scroll-margin-top: 90px; }
+.sem + .sem { margin-top: 64px; }
+.semh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin: 0 0 24px; padding-bottom: 14px; border-bottom: 1px solid var(--line); font-weight: 400; }
+.semt { font: 400 clamp(1.3rem, 3vw, 1.9rem)/1.1 var(--display); letter-spacing: -.02em; color: var(--violet-soft); }
+.semd { color: var(--muted); font-size: .92rem; }
+@media (hover: hover) and (pointer: fine) { .semnav a:hover { border-color: var(--violet); background: rgba(151,119,238,.09); } }
 
 /* weeks timeline */
 .weeks { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
@@ -424,14 +460,14 @@ PAGE = f'''<!DOCTYPE html>
   <div>
     <p class="eyebrow">StoryMode · Y4S1 · USM · 2026</p>
     <h1>Learn every subject as <em>one story.</em></h1>
-    <p class="lead">Problem, fix, new problem. Seven subjects in one hub, each told so the next idea always explains itself.</p>
+    <p class="lead">Problem, fix, new problem. Nine subjects in one hub, each told so the next idea always explains itself.</p>
     <div class="btns"><a class="btn solid" href="#subjects">See subjects</a><a class="btn" href="cmt322/">Open CMT322 {svg(ARROW, 18, 2.2)}</a></div>
     <a class="scroll" href="#method">{svg(DOWN, 18, 2)} Scroll down</a>
   </div>
   <div class="halo" data-loop><span class="orb big" aria-hidden="true"></span><span class="orbit" aria-hidden="true"><span class="sx"><span class="sy"><i class="dot"></i></span></span></span><span class="orbit two" aria-hidden="true"><span class="sx"><span class="sy"><i class="dot"></i></span></span></span></div>
 </div>
 <div class="wrap"><div class="stats">
-  <div><b>08</b><span>Subjects</span></div><div><b>08</b><span>Ready now</span></div><div><b>275</b><span>Flashcards</span></div>
+  <div><b>09</b><span>Subjects</span></div><div><b>09</b><span>Ready now</span></div><div><b>303</b><span>Flashcards</span></div>
 </div></div></section>
 
 <section class="s" id="method"><div class="wrap">
@@ -444,8 +480,9 @@ PAGE = f'''<!DOCTYPE html>
 <section class="s" id="subjects"><div class="wrap">
   <p class="kicker">Subjects</p>
   <h2>Pick a subject.</h2>
-  <p class="sub">Six are ready. The last one is in your Y4S1 folder and gets built next.</p>
-  <ul class="projects">{cards}</ul>
+  <p class="sub">Grouped by semester, the same way the folders are laid out. Every subject here is ready.</p>
+  <nav class="semnav" aria-label="Semesters">{sem_nav}</nav>
+  {cards}
 </div></section>
 
 <section class="s" id="weeks"><div class="wrap">
@@ -502,6 +539,13 @@ PAGE = f'''<!DOCTYPE html>
   <h2>Three topics, one chain.</h2>
   <p class="sub">Each topic starts from the gap the last one left behind. Jump straight in.</p>
   <ul class="weeks">{rows9}</ul>
+</div></section>
+
+<section class="s" id="topics-cse441"><div class="wrap">
+  <p class="kicker">CSE441 · Software Processes and Quality Assurance</p>
+  <h2>Five parts, one chain.</h2>
+  <p class="sub">Topic 5, Software Process Assessment and Improvement, from the Week 9 and Week 10 decks. Each part starts from the gap the last one left behind, with quick checks and a mock test at the end.</p>
+  <ul class="weeks">{rows10}</ul>
 </div></section>
 
 <section class="end"><div class="wrap">
