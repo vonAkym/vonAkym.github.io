@@ -53,12 +53,15 @@ def group_html(gid, label, long):
     if not items:
         return ''
     n = len(items)
-    return (f'<div class="sem" id="sem-{gid}"><h3 class="semh"><span class="semt">{label}</span>'
+    return (f'<div class="sem" id="sem-{gid}" data-sem="{gid}" role="tabpanel" aria-labelledby="tab-{gid}"><h3 class="semh"><span class="semt">{label}</span>'
             f'<span class="semd">{long} · {n} subject{"s" if n != 1 else ""}</span></h3>'
             f'<ul class="projects">{"".join(card(s) for s in items)}</ul></div>')
 cards = ''.join(group_html(*g) for g in groups)
-sem_nav = ''.join(f'<a href="#sem-{g}">{l}</a>' for g, l, _ in groups
-                  if any(SEM.get(s['code'], 'y4s1') == g for s in subjects))
+# Semester tabs (owner's request, 16 Dec 2026): tapping a semester shows only that semester's cards and topic lists.
+# Without JavaScript every group stays visible and the tabs work as jump links.
+sem_nav = ''.join(f'<a role="tab" id="tab-{g}" href="#sem-{g}" data-sem="{g}" aria-controls="sem-{g}" aria-selected="false">{l}'
+                  f'<span class="semn">{sum(1 for s in subjects if SEM.get(s["code"], "y4s1") == g)}</span></a>'
+                  for g, l, _ in groups if any(SEM.get(s['code'], 'y4s1') == g for s in subjects))
 
 weeks = [('01', 'Why Web Engineering exists', 'Chaos meets discipline'), ('02', 'Requirements Engineering', 'Agree on the right thing'),
          ('03', 'Managing Risks', 'Find what could go wrong'), ('04', 'Modelling Web Applications', 'Replace words with pictures'),
@@ -236,13 +239,18 @@ h2 { margin: 0 0 14px; font: 400 clamp(1.9rem, 4.6vw, 3.6rem)/1.08 var(--display
 
 /* semester groups */
 .semnav { display: flex; flex-wrap: wrap; gap: 10px; margin: -20px 0 40px; }
-.semnav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); text-decoration: none; font: 500 .8rem var(--display); letter-spacing: .06em; transition: border-color .2s, background-color .2s; }
+.semnav a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); text-decoration: none; font: 500 .8rem var(--display); letter-spacing: .06em; transition: border-color .2s, background-color .2s; }
 .sem { scroll-margin-top: 90px; }
 .sem + .sem { margin-top: 64px; }
+.semn { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 999px; background: rgba(245,241,254,.1); font: 500 .72rem var(--display); color: var(--muted); }
+.semnav a[aria-selected="true"] { background: var(--violet); border-color: var(--violet); color: #0b0820; }
+.semnav a[aria-selected="true"] .semn { background: rgba(11,8,32,.22); color: #0b0820; }
+.tabs-on .sem + .sem { margin-top: 0; }
+.tabs-on [data-sem][hidden] { display: none !important; }
 .semh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin: 0 0 24px; padding-bottom: 14px; border-bottom: 1px solid var(--line); font-weight: 400; }
 .semt { font: 400 clamp(1.3rem, 3vw, 1.9rem)/1.1 var(--display); letter-spacing: -.02em; color: var(--violet-soft); }
 .semd { color: var(--muted); font-size: .92rem; }
-@media (hover: hover) and (pointer: fine) { .semnav a:hover { border-color: var(--violet); background: rgba(151,119,238,.09); } }
+@media (hover: hover) and (pointer: fine) { .semnav a:not([aria-selected="true"]):hover { border-color: var(--violet); background: rgba(151,119,238,.09); } }
 
 /* weeks timeline */
 .weeks { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
@@ -357,6 +365,42 @@ html[data-motion="off"] .cursor-glow { display: none; }
 '''
 
 JS = '''
+(function () {
+  /* semester tabs: show only the chosen semester's cards and topic lists */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.semnav [role="tab"]'));
+  if (!tabs.length) return;
+  document.documentElement.classList.add('tabs-on');
+  var KEY = 'storymode-hub-sem';
+  function show(id, focus) {
+    tabs.forEach(function (t) {
+      var on = t.getAttribute('data-sem') === id;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      if (on && focus) t.focus();
+    });
+    document.querySelectorAll('main [data-sem]:not([role="tab"])').forEach(function (el) {
+      el.hidden = el.getAttribute('data-sem') !== id;
+    });
+    try { localStorage.setItem(KEY, id); } catch (e) {}
+  }
+  var ids = tabs.map(function (t) { return t.getAttribute('data-sem'); });
+  var start = ids[0];
+  var m = location.hash.match(/^#sem-(.+)$/);
+  try { var saved = localStorage.getItem(KEY); if (ids.indexOf(saved) >= 0) start = saved; } catch (e) {}
+  if (m && ids.indexOf(m[1]) >= 0) start = m[1];
+  show(start, false);
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function (e) { e.preventDefault(); show(t.getAttribute('data-sem'), false); });
+    t.addEventListener('keydown', function (e) {
+      var k = e.key, j = -1;
+      if (k === 'ArrowRight') j = (i + 1) % tabs.length;
+      else if (k === 'ArrowLeft') j = (i - 1 + tabs.length) % tabs.length;
+      else if (k === 'Home') j = 0;
+      else if (k === 'End') j = tabs.length - 1;
+      if (j >= 0) { e.preventDefault(); show(tabs[j].getAttribute('data-sem'), true); }
+    });
+  });
+})();
 (function () {
   var root = document.documentElement;
   try {
@@ -480,68 +524,68 @@ PAGE = f'''<!DOCTYPE html>
 <section class="s" id="subjects"><div class="wrap">
   <p class="kicker">Subjects</p>
   <h2>Pick a subject.</h2>
-  <p class="sub">Grouped by semester, the same way the folders are laid out. Every subject here is ready.</p>
-  <nav class="semnav" aria-label="Semesters">{sem_nav}</nav>
+  <p class="sub">Pick a semester to see its subjects. Every subject here is ready.</p>
+  <div class="semnav" role="tablist" aria-label="Semesters">{sem_nav}</div>
   {cards}
 </div></section>
 
-<section class="s" id="weeks"><div class="wrap">
+<section class="s" id="weeks" data-sem="y4s1"><div class="wrap">
   <p class="kicker">CMT322 · Web Engineering</p>
   <h2>Seven weeks, one chain.</h2>
   <p class="sub">Jump straight to a week. Each one starts from the problem the week before left behind.</p>
   <ul class="weeks">{rows}</ul>
 </div></section>
 
-<section class="s" id="topics-cst435"><div class="wrap">
+<section class="s" id="topics-cst435" data-sem="y4s1"><div class="wrap">
   <p class="kicker">CST435 · Parallel and cloud computing</p>
   <h2>Eleven topics, one chain.</h2>
   <p class="sub">Each topic starts from the gap the last one left behind. Jump straight in.</p>
   <ul class="weeks">{rows2}</ul>
 </div></section>
 
-<section class="s" id="topics-cmt323"><div class="wrap">
+<section class="s" id="topics-cmt323" data-sem="y3s1-se"><div class="wrap">
   <p class="kicker">CMT323 · Information System Theory and Management</p>
   <h2>Three weeks, one chain.</h2>
   <p class="sub">Each week starts from the gap the last one left behind. Jump straight in.</p>
   <ul class="weeks">{rows3}</ul>
 </div></section>
 
-<section class="s" id="topics-cse341"><div class="wrap">
+<section class="s" id="topics-cse341" data-sem="y3s1-se"><div class="wrap">
   <p class="kicker">CSE341 · Software Architecture and Design</p>
   <h2>Fourteen topics, one chain.</h2>
   <p class="sub">Each topic starts from the gap the last one left behind, with quick checks and a mock test at the end. Jump straight in. The <a href="cse341/#supplement">supplement of example views</a> has its own section.</p>
   <ul class="weeks">{rows5}</ul>
 </div></section>
 
-<section class="s" id="topics-cat402"><div class="wrap">
+<section class="s" id="topics-cat402" data-sem="y4s1"><div class="wrap">
   <p class="kicker">CAT402 · Professional and Technopreneurship Development</p>
   <h2>Five topics, one chain.</h2>
   <p class="sub">Each topic starts from the gap the last one left behind. Jump straight in.</p>
   <ul class="weeks">{rows6}</ul>
 </div></section>
 
-<section class="s" id="topics-cpc357"><div class="wrap">
+<section class="s" id="topics-cpc357" data-sem="y4s1"><div class="wrap">
   <p class="kicker">CPC357 · IoT Architecture and Smart Applications</p>
   <h2>Five topics, one chain.</h2>
   <p class="sub">Each topic starts from the gap the last one left behind. Jump straight in.</p>
   <ul class="weeks">{rows7}</ul>
 </div></section>
 
-<section class="s" id="topics-cat405"><div class="wrap">
+<section class="s" id="topics-cat405" data-sem="y4s1"><div class="wrap">
   <p class="kicker">CAT405 · Final Year Project</p>
   <h2>Six topics, one chain.</h2>
   <p class="sub">Notes on the MyMakanRoute project. Each topic starts from the gap the last one left behind. Plus a <a href="cat405/#status">status and risks</a> section and a <a href="cat405/#meeting">supervisor meeting</a> guide.</p>
   <ul class="weeks">{rows8}</ul>
 </div></section>
 
-<section class="s" id="topics-cse342"><div class="wrap">
+<section class="s" id="topics-cse342" data-sem="y3s1-se"><div class="wrap">
   <p class="kicker">CSE342 · Dependable Software Systems Engineering</p>
   <h2>Three topics, one chain.</h2>
   <p class="sub">Each topic starts from the gap the last one left behind. Jump straight in.</p>
   <ul class="weeks">{rows9}</ul>
 </div></section>
 
-<section class="s" id="topics-cse441"><div class="wrap">
+<section class="s" id="topics-cse441" data-sem="y4s1-se"><div class="wrap">
   <p class="kicker">CSE441 · Software Processes and Quality Assurance</p>
   <h2>Five parts, one chain.</h2>
   <p class="sub">Topic 5, Software Process Assessment and Improvement, from the Week 9 and Week 10 decks. Each part starts from the gap the last one left behind, with quick checks and a mock test at the end.</p>

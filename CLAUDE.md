@@ -81,7 +81,7 @@ Ask the owner first before: deleting files, changing the hub's look, adding imag
 
 ## Hub grouping by semester
 
-The hub groups subject cards by semester (owner's request, 16 Dec 2026), set by `SEM` and `groups` in `tools/build_hub.py`: **Y4S1** (the owner's own subjects, default), **Y4S1 (SE)** (subjects from the `DARWISH` folder: CSE441) and **Y3S1 (SE)** (subjects from the `IMAN` folder: CMT323, CSE341, CSE342). On the owner's computer both `IMAN` and `DARWISH` sit inside `Y4S1/s1/`. Put a new subject in the group of the folder it came from.
+The hub groups subject cards by semester (owner's request, 16 Dec 2026), set by `SEM` and `groups` in `tools/build_hub.py`: **Y4S1** (the owner's own subjects, default), **Y4S1 (SE)** (subjects from the `DARWISH` folder: CSE441) and **Y3S1 (SE)** (subjects from the `IMAN` folder: CMT323, CSE341, CSE342). On the owner's computer both `IMAN` and `DARWISH` sit inside `Y4S1/s1/`. Put a new subject in the group of the folder it came from. The groups are **tabs** (owner's request, 16 Dec 2026): tapping a semester shows only that semester's cards and its subjects' topic lists (`data-sem` on each `.sem` panel and each topic section; the last tab is remembered in localStorage key `storymode-hub-sem`, and `#sem-<id>` in the URL opens that tab). Without JavaScript everything stays visible. Give a new topic section a `data-sem` too.
 
 ## Adding a new subject
 
