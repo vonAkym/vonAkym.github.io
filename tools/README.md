@@ -28,7 +28,7 @@ Python 3 only, no packages needed.
 | `build_cmt323.py` | CMT323 | CMT323 notes page (Weeks 1 to 3) with its own small SVG helpers |
 | `build_cpc357.py` | CPC357 | CPC357 notes page (Topics 1 to 5, Project). Same helpers and CSS as CAT402 |
 | `build_cat405.py` | CAT405 | CAT405 notes page on the owner's MyMakanRoute project (Topics 1 to 6, Status, Meeting). No slides; same helpers and CSS as CSE341 |
-| `build_cat402.py` | CAT402 | CAT402 notes page (Topics 1 to 5, Mini project, Exclusive Tips). Same helpers and CSS as CSE341 |
+| `build_cat402.py` | CAT402 | CAT402 notes page (Topics 1 to 8, Mini project, Exclusive Tips). Same helpers and CSS as CSE341. Topics 6 to 8 content in `cat402_more.py`; engagement content in `cat402_engage.py` (key `storymode-cat402-v1`); `extra_cat402.css` lays the 8-topic chain out four per row |
 | `build_cse341.py` | CSE341 | CSE341 notes page (Topics 1 to 5). Copies the SVG helpers from `build_cmt323.py` and uses `extra_cmt323.css` for diagrams |
 | `notes_lib.py` | CST435 and others | Shared helpers: `mindmap`, `terms`, `psn`, `qa`, `week` (optional `mid` and `end` slots for engagement blocks) |
 | `style.css` | all notes pages | Notebook look, topic colours, mind maps, flashcards |

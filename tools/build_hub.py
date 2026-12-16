@@ -21,7 +21,7 @@ subjects = [
  dict(n='0003', code='CST435', title='Parallel and cloud computing', hue='#ff7a6e', ready=True, href='cst435/',
       text='Eleven topics told as one story: from why one core stalled to threads, MPI, GPUs, OpenMP and the virtual machines under the cloud. With quick checks, mock tests and progress tracking.'),
  dict(n='0004', code='CAT402', title='Professional and Technopreneurship Development', hue='#8da2ff', ready=True, href='cat402/',
-      text='Five topics told as one story: from the course map to running, selling and marketing an e-business.'),
+      text='Eight topics told as one story: from the course map to running, selling and marketing an e-business, then future tech, building a tech company and ethics. With quick checks, mock tests and progress tracking.'),
  dict(n='0005', code='CAT405', title='Final year project', hue='#e08ada', ready=True, href='cat405/',
       text='Six topics told as one story: the MyMakanRoute project, from the idea and the data to hidden gems, the route planner, the proof and the app.'),
  dict(n='0006', code='CMT323', title='Information System Theory and Management', hue='#7fd6a0', ready=True, href='cmt323/',
@@ -92,7 +92,8 @@ rows5 = ''.join(f'<li><a href="cse341/#week-{int(n)}"><span class="wn">Topic {n}
                 f'<span class="wa">{svg(ARROW, 20, 2)}</span></a></li>' for n, t, d in topics5)
 topics6 = [('01', 'Course overview', 'Coursework and the map'), ('02', 'The Augmented Marketer', 'Stay valuable with GenAI'),
            ('03', 'Operating your e-business', 'Strategy, tactics, operations'), ('04', 'Selling on the web', 'Revenue models and channels'),
-           ('05', 'Marketing on the web', 'Get found and get trusted')]
+           ('05', 'Marketing on the web', 'Get found and get trusted'), ('06', 'Digital transformation', 'What comes after the smartphone'),
+           ('07', 'Building a tech company', 'Costs, pricing, readiness, funding'), ('08', 'Ethics in tech start-ups', 'Build it responsibly')]
 rows6 = ''.join(f'<li><a href="cat402/#week-{int(n)}"><span class="wn">Topic {n}</span><span class="wt">{t}</span><span class="wd">{d}</span>'
                 f'<span class="wa">{svg(ARROW, 20, 2)}</span></a></li>' for n, t, d in topics6)
 topics7 = [('01', 'The IoT system', 'Features, ecosystem, enablers'), ('02', 'Sensors and actuators', 'Sense and act'),
@@ -511,7 +512,7 @@ PAGE = f'''<!DOCTYPE html>
   <div class="halo" data-loop><span class="orb big" aria-hidden="true"></span><span class="orbit" aria-hidden="true"><span class="sx"><span class="sy"><i class="dot"></i></span></span></span><span class="orbit two" aria-hidden="true"><span class="sx"><span class="sy"><i class="dot"></i></span></span></span></div>
 </div>
 <div class="wrap"><div class="stats">
-  <div><b>09</b><span>Subjects</span></div><div><b>09</b><span>Ready now</span></div><div><b>303</b><span>Flashcards</span></div>
+  <div><b>09</b><span>Subjects</span></div><div><b>09</b><span>Ready now</span></div><div><b>319</b><span>Flashcards</span></div>
 </div></div></section>
 
 <section class="s" id="method"><div class="wrap">
@@ -559,8 +560,8 @@ PAGE = f'''<!DOCTYPE html>
 
 <section class="s" id="topics-cat402" data-sem="y4s1"><div class="wrap">
   <p class="kicker">CAT402 · Professional and Technopreneurship Development</p>
-  <h2>Five topics, one chain.</h2>
-  <p class="sub">Each topic starts from the gap the last one left behind. Jump straight in.</p>
+  <h2>Eight topics, one chain.</h2>
+  <p class="sub">Each topic starts from the gap the last one left behind, with quick checks and a mock test at the end. Jump straight in.</p>
   <ul class="weeks">{rows6}</ul>
 </div></section>
 

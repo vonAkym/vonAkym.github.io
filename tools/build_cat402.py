@@ -3,12 +3,17 @@
 the mini project guidelines and agenda, and the lecturer's practice questions (photos of the projector screen). Content rules: only what is in the decks; anything that is my own summary,
 example or reading is labelled on the page. Diagrams are redrawn as inline SVG, not copied from the slides.
 
-Topics = the five lecture decks in order (Introduction, Augmented Marketer, Operating E-business, Selling on the Web, Marketing on the Web).
+Topics 1 to 5 = the first five lecture decks in order (Introduction, Augmented Marketer, Operating E-business, Selling on the Web, Marketing on the Web).
+Topics 6 to 8 = decks 9 to 11 (Digital Transformation, the "Data Comunication" deck about building a tech company, Ethics), added 16 Dec 2026;
+their content is in cat402_more.py. Quick checks, scenarios, mock tests and progress tracking are in cat402_engage.py (localStorage key storymode-cat402-v1).
 The lecture decks of Weeks 3 to 5 carry a Cengage Learning copyright line, so everything is in my own words with redrawn figures."""
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)  # repo root (the folder that GitHub Pages serves)
 from notes_lib import mindmap, terms, psn, qa, week, E
+from cat402_engage import quiz, scenario, mock, done_button, progress_bar
+from engage_lib import flashcards
+import cat402_more
 
 OUT = os.path.join(ROOT, 'cat402')
 os.makedirs(OUT, exist_ok=True)
@@ -97,6 +102,9 @@ MAPS = {
   'Mind map of Topic 5: marketing strategy, segmentation, relationships, tactics, channels and branding'),
 }
 
+MORE = cat402_more.build(svg, box, txt, arr, ln)
+MAPS.update(MORE['maps'])
+
 # ====================================================================== topic 1
 d_cw = svg(700, 140,
     '<rect class="bxs" x="20" y="30" width="280" height="44" rx="8"/>' + txt(160, 58, 'Tests 40%', 'tb ton')
@@ -127,7 +135,7 @@ w1_vis = f'''
   <div class="tbl-wrap"><table><thead><tr><th>Test</th><th>When</th><th>Where</th></tr></thead><tbody>
   <tr><th>Test 1 (Week 6)</th><td>6 November 2026, 8.30 to 9.30 am</td><td>Dewan Utama Peperiksaan D (L17)</td></tr>
   <tr><th>Test 2 (Week 12)</th><td>18 December 2026, 8.30 to 9.30 am</td><td>Dewan Utama Peperiksaan D (L17)</td></tr></tbody></table></div>
-  <p class="small">The slides do not say which weeks each test covers. <b>My own reading:</b> Test 1 sits after the Dr Suzi weeks (Weeks 1 to 5) and Test 2 after the Dr Azizul weeks, so these notes should fit Test 1.</p>
+  <p class="small">The slides do not say which weeks each test covers. <b>My own reading:</b> Test 1 sits after the Dr Suzi weeks (Weeks 1 to 5) and Test 2 after the Dr Azizul weeks, so Topics 1 to 5 should fit Test 1 and Topics 6 to 8 (Weeks 9 to 11) should fit Test 2.</p>
 
   <h3>Learning outcomes (CLOs)</h3>
   <div class="tbl-wrap"><table><thead><tr><th>CLO</th><th>In short</th></tr></thead><tbody>
@@ -677,8 +685,8 @@ story = [
   'A good shop earns nothing if nobody finds it.'),
  (5, 'Marketing on the web', 'People have to know the site exists, trust it and come back.',
   'SMART goals, segmentation, CRM, tactics, email, branding, viral, SEO and PPC, and the owned-paid-earned mix.',
-  'The lectures stop here; the next lecturer moves to future technology, ethics and law (Weeks 9 to 12).'),
-]
+  'The business is found and trusted. But technology keeps moving: what comes next, and what does it do to people?'),
+] + MORE['story']
 story_html = '<ol class="story">' + ''.join(
     f'<li class="w{n}"><a href="#week-{n}"><span class="wk">Topic {n}</span><h3>{t}</h3>'
     f'<p><b>Problem</b>{p}</p><p><b>Fix</b>{s}</p><p class="but"><b>But then</b>{b}</p></a></li>' for n, t, p, s, b in story) + '</ol>'
@@ -691,7 +699,7 @@ numbers = [('40 / 20 / 30 / 10', 'tests / assignment / project / project present
            ('7', 'rules; actually 7 web presence objectives and 7 factors for selecting tactics'), ('4 and 7', '4Ps and 7Ps'),
            ('4', 'segmentation bases'), ('7', 'customer lifecycle stages'), ('4', 'adopter stages'), ('5', 'email marketing process steps'),
            ('35%', 'paid search conversion advantage over organic (slide, MarketLive)'), ('40%', 'mini project (30% project + 10% presentation)'),
-           ('3 / 3 / 1-3 min', 'platforms, short videos, minutes per video'), ('5 to 7', 'minimum report pages')]
+           ('3 / 3 / 1-3 min', 'platforms, short videos, minutes per video'), ('5 to 7', 'minimum report pages')] + MORE['numbers']
 numbers_html = '<ul class="nums">' + ''.join(f'<li><b>{a}</b><span>{b}</span></li>' for a, b in numbers) + '</ul>'
 traps = [
  'The 20/60/20 time split (strategy, routine, force majeure) is not the same as the 80/20 Pareto rule.',
@@ -707,7 +715,7 @@ traps = [
  'Absolute words in options (always, guaranteed, automatically, ignore) are usually the trap.',
  'Mini project engagement weight: guidelines deck says 20%, agenda document says 30%. Confirm with the lecturer.',
  'Week labels in the files do not always match the schedule (the Operating E-business deck says Week 6).',
-]
+] + MORE['traps']
 traps_html = '<ul class="traps">' + ''.join(f'<li>{t}</li>' for t in traps) + '</ul>'
 cards = [
  ('CAT402 coursework split', 'Tests 40%, assignment 20%, project 30%, project presentation 10%.'),
@@ -739,39 +747,45 @@ cards = [
  ('Three brand-loyalty questions', 'Did it perform as expected? Was quality as promised or better? Was the whole experience positive?'),
  ('Owned, paid, earned', 'Your property; placements you pay for; free exposure from others.'),
  ('Mini project minimums', 'Groups of 4; 3 platforms, public; 3 short videos (1 to 3 min); 5 to 7 page PDF; 3 to 5 min video; dashboard in Excel or Power BI.'),
-]
-cards_html = '<div class="cards" id="cards">' + ''.join(
-    f'<button class="card" type="button" aria-pressed="false"><span class="front">{q}</span><span class="back">{a}</span></button>' for q, a in cards) + '</div>'
+] + MORE['cards']
+cards_html = flashcards(cards)
 N_CARDS = len(cards)
 
+
+
+def W(n, *a):
+    return week(n, *a, mid=quiz(n) + scenario(n), end=mock(n, f'Topic {n}') + done_button(n, f'Topic {n}'))
+
+
 weeks_html = ''.join([
- week(1, '', 'Course overview and coursework', 'The two parts, the marks, the dates and the rules.',
+ W(1, '', 'Course overview and coursework', 'The two parts, the marks, the dates and the rules.',
       psn('A two-part course with tests, a project and two lecturers is hard to plan for.',
           'A map of the coursework split, learning outcomes, weekly plan and class rules.',
           'Why aim at business and AI skills? The graduate world has changed.'), MAPS[1], w1_vis, w1_terms, w1_boss),
- week(2, '', 'The Augmented Marketer: you in the GenAI era', 'Staying valuable when technology changes.',
+ W(2, '', 'The Augmented Marketer: you in the GenAI era', 'Staying valuable when technology changes.',
       psn('GenAI and technology changed what employers value; a degree is not enough.',
           'Build skills, show a portfolio, use human plus AI, and keep an entrepreneurial mindset.',
           'With an idea in hand, how do you run the business?'), MAPS[2], w2_vis, w2_terms, w2_boss),
- week(3, '', 'Operating your e-business', 'Strategy, tactics and operations, with time tools and technology.',
+ W(3, '', 'Operating your e-business', 'Strategy, tactics and operations, with time tools and technology.',
       psn('Running a business needs long-term goals, plans and daily work, and an owner cannot do it all.',
           'Three levels; Pareto and Eisenhower for time; RevOps and tools across the levels.',
           'A well-run business still needs revenue.'), MAPS[3], w3_vis, w3_terms, w3_boss),
- week(4, '', 'Selling on the web', 'How an online business earns money and keeps its visitors.',
+ W(4, '', 'Selling on the web', 'How an online business earns money and keeps its visitors.',
       psn('The business must bring in revenue and keep customers on its site.',
           'Choose a revenue model, manage the catalog, sell through multiple or all channels, and design for success.',
           'A good shop earns nothing if nobody finds it.'), MAPS[4], w4_vis, w4_terms, w4_boss),
- week(5, '', 'Marketing on the web', 'Goals, segments, relationships, tactics, brands and search.',
+ W(5, '', 'Marketing on the web', 'Goals, segments, relationships, tactics, brands and search.',
       psn('People have to know the site exists, trust it and return.',
           'SMART goals, segmentation, CRM, tactic selection, email, branding, viral marketing, SEO and PPC, and an owned-paid-earned mix.',
-          'The lecture decks stop here. Weeks 9 to 12 (another lecturer) cover future technology and projects, which are not in the folder.'), MAPS[5], w5_vis, w5_terms, w5_boss),
-])
-nav = ('<a class="wx" href="#big-picture">Big picture</a>' + ''.join(f'<a class="w{n}" href="#week-{n}">Topic {n}</a>' for n in range(1, 6))
+          'The business is found and trusted. But technology keeps moving: what comes next, and what does it do to people?'), MAPS[5], w5_vis, w5_terms, w5_boss),
+] + [W(n, '', t, b, MORE['psn'][n], MAPS[n], MORE['vis'][n], MORE['terms'][n], MORE['boss'][n]) for n, t, b in MORE['weeks']])
+nav = ('<a class="wx" href="#big-picture">Big picture</a>' + ''.join(f'<a class="w{n}" href="#week-{n}">Topic {n}</a>' for n in range(1, 9))
        + '<a class="wx" href="#mini-project">Mini project</a><a class="wx" href="#exclusive-tips">Exclusive Tips</a><a class="wx" href="#cheat-sheet">Cheat sheet</a><a class="wx" href="#drill">Flashcards</a>')
 
 CSS = (open(os.path.join(HERE, 'style.css')).read() + open(os.path.join(HERE, 'extra_cst.css')).read()
-       + open(os.path.join(HERE, 'bigp.css')).read() + open(os.path.join(HERE, 'extra_cmt323.css')).read())
-JS = open(os.path.join(HERE, 'script.js')).read()
+       + open(os.path.join(HERE, 'bigp.css')).read() + open(os.path.join(HERE, 'extra_cmt323.css')).read()
+       + open(os.path.join(HERE, 'engage.css')).read() + open(os.path.join(HERE, 'extra_cat402.css')).read())
+JS = open(os.path.join(HERE, 'script.js')).read() + open(os.path.join(HERE, 'engage.js')).read()
 
 PAGE = f'''<!DOCTYPE html>
 <html lang="en">
@@ -795,22 +809,26 @@ PAGE = f'''<!DOCTYPE html>
   <a class="back" href="../">&larr; All subjects</a>
   <img class="subj" src="../assets/subjects/cat402.svg" width="96" height="96" alt="">
   <p class="eyebrow">CAT402 · Professional and Technopreneurship Development</p>
-  <h1>Topics 1 to 5, as one story</h1>
-  <p class="lead">Every topic exists because the one before it left a gap. Read it as <b>problem, solution, new problem</b>, and the facts hang together.</p>
+  <h1>Topics 1 to 8, as one story</h1>
+  <p class="lead">Every topic exists because the one before it left a gap. Read it as <b>problem, solution, new problem</b>, and the facts hang together. Every topic ends with a <b>quick check</b>, a <b>"You're the engineer"</b> scenario, boss-fight questions and a <b>mock test</b>; your progress is saved in this browser.</p>
   <nav class="jump" aria-label="Jump to a section">{nav}</nav>
 </header>
+{progress_bar()}
 <main>
 
 <section id="big-picture" class="bigp wx">
   <h2 class="sec">Big picture: read this first</h2>
-  <p class="headsup"><b>One question runs through all five topics:</b> how does a graduate turn a skill into an online business that earns money, runs well and gets found? Topic 1 is the course map. Topic 2 says why: technology and AI changed what a graduate must offer. Topics 3 to 5 then build the business: run it (operate), earn from it (sell), and get customers to it (market).</p>
+  <p class="headsup"><b>One question runs through all eight topics:</b> how does a graduate turn a skill into a technology business that earns money, runs well, gets found, and does right by people? Topic 1 is the course map. Topic 2 says why: technology and AI changed what a graduate must offer. Topics 3 to 5 build the business: run it (operate), earn from it (sell), and get customers to it (market). Topics 6 to 8 are the second lecturer&rsquo;s half: where technology is heading (6), what it takes to build a tech company (7), and how to build it ethically (8).</p>
   <h3>The chain: each topic fixes a gap the last one left</h3>
-  <ol class="chain">
+  <ol class="chain c8">
     <li class="w1"><span class="tn">Topic 1</span><b>Course overview</b><span class="kw">Two parts, coursework, CLOs, schedule, rules</span><span class="bridge">But why business and AI skills? &hellip;</span></li>
     <li class="w2"><span class="tn">Topic 2</span><b>The Augmented Marketer</b><span class="kw">Career model, GenAI, human plus AI, opportunity formula, portfolio</span><span class="bridge">But how do you run the business? &hellip;</span></li>
     <li class="w3"><span class="tn">Topic 3</span><b>Operating an e-business</b><span class="kw">Strategic, tactical, operational; Pareto; RevOps; tools</span><span class="bridge">But how does it earn money? &hellip;</span></li>
     <li class="w4"><span class="tn">Topic 4</span><b>Selling on the web</b><span class="kw">Revenue models, catalog, channels, design</span><span class="bridge">But nobody knows it exists &hellip;</span></li>
-    <li class="w5"><span class="tn">Topic 5</span><b>Marketing on the web</b><span class="kw">SMART, segments, CRM, tactics, email, brand, search</span><span class="bridge">The decks stop here; Weeks 9 to 12 move to future technology, projects and (per the synopsis) ethics and law.</span></li>
+    <li class="w5"><span class="tn">Topic 5</span><b>Marketing on the web</b><span class="kw">SMART, segments, CRM, tactics, email, brand, search</span><span class="bridge">But technology keeps moving: what comes next? &hellip;</span></li>
+    <li class="w6"><span class="tn">Topic 6</span><b>Digital transformation</b><span class="kw">Revolutions, digital twin, Tactile Internet, phone habits, lightbulb plus wisdom, Business 3.0</span><span class="bridge">But an idea is not yet a company &hellip;</span></li>
+    <li class="w7"><span class="tn">Topic 7</span><b>Building a tech company</b><span class="kw">CAPEX and OPEX, Van Westendorp, TRL and MRL, stakeholders, funding</span><span class="bridge">But money and trust can be misused &hellip;</span></li>
+    <li class="w8"><span class="tn">Topic 8</span><b>Ethics in tech start-ups</b><span class="kw">Five pillars, privacy, fair AI, humane UX, security, checklist</span><span class="bridge">The loop closes: ethics (CLO3) from Topic 1 is covered.</span></li>
   </ol>
 
   <h3>How Topic 1 connects to Topic 5</h3>
@@ -820,23 +838,26 @@ PAGE = f'''<!DOCTYPE html>
     <tr><td>E-business plan across platforms and channels (CLO2)</td><td><b>Topic 3</b> (operating levels), <b>Topic 4</b> (channels, revenue models).</td></tr>
     <tr><td>Marketing strategies, including affiliate marketing (CLO2)</td><td><b>Topic 4</b> (affiliate model), <b>Topic 5</b> (marketing).</td></tr>
     <tr><td>Mini project campaign</td><td><b>Topic 5</b> and the Mini project section.</td></tr>
-    <tr><td>Ethics, law, privacy (CLO3)</td><td>Not in these five decks; later weeks. Two Exclusive Tips questions touch it.</td></tr></tbody></table></div>
+    <tr><td>Ethics, privacy, social issues (CLO3)</td><td><b>Topic 8</b> (ethics, privacy, AI fairness), with the human side of technology in <b>Topic 6</b>. Law and cyber law are not in any deck in the folder; two Exclusive Tips questions touch them.</td></tr></tbody></table></div>
 
   <h3>Four threads that run through all five topics</h3>
   <p class="small">These links are my own summary of the slides, to show how the topics connect. They are not slide text.</p>
-  <div class="tbl-wrap"><table><thead><tr><th>Thread</th><th class="t2">Topic 2</th><th class="t3">Topic 3</th><th class="t4">Topic 4</th><th class="t5">Topic 5</th></tr></thead><tbody>
-    <tr><th>Focus on what matters most</th><td>Check AI, keep human judgement</td><td>Pareto 80/20, Eisenhower</td><td>Standing out, clear design</td><td>Segments, VIPs, targeting</td></tr>
-    <tr><th>Know the customer</th><td>Customer in the opportunity formula</td><td>CRM, personalised ads</td><td>Omni-channel customer view</td><td>Segmentation, CRM, lifecycle</td></tr>
-    <tr><th>Use data</th><td>Dashboard case</td><td>Real-time analytics, RevOps</td><td>Catalog data quality</td><td>Measure opens and clicks</td></tr>
-    <tr><th>Technology as helper</th><td>GenAI</td><td>Cloud, automation, AI</td><td>Platforms, ad networks</td><td>Email tools, SEO, PPC</td></tr></tbody></table></div>
+  <div class="tbl-wrap"><table><thead><tr><th>Thread</th><th class="t2">Topic 2</th><th class="t3">Topic 3</th><th class="t4">Topic 4</th><th class="t5">Topic 5</th><th class="t6">Topic 6</th><th class="t7">Topic 7</th><th class="t8">Topic 8</th></tr></thead><tbody>
+    <tr><th>Focus on what matters most</th><td>Check AI, keep human judgement</td><td>Pareto 80/20, Eisenhower</td><td>Standing out, clear design</td><td>Segments, VIPs, targeting</td><td>Lightbulb plus wisdom: no over-engineering</td><td>Minimise CAPEX; the 12-factor wheel</td><td>Data minimisation; five pre-launch checks</td></tr>
+    <tr><th>Know the customer</th><td>Customer in the opportunity formula</td><td>CRM, personalised ads</td><td>Omni-channel customer view</td><td>Segmentation, CRM, lifecycle</td><td>Phone habits, culture validates economy</td><td>Van Westendorp survey, MRL, stakeholders</td><td>Autonomy, humane design, user wellbeing</td></tr>
+    <tr><th>Use data</th><td>Dashboard case</td><td>Real-time analytics, RevOps</td><td>Catalog data quality</td><td>Measure opens and clicks</td><td>Digital twin, Aalto study data</td><td>Price curves, readiness evidence</td><td>Privacy by design, anonymised telemetry</td></tr>
+    <tr><th>Technology as helper</th><td>GenAI</td><td>Cloud, automation, AI</td><td>Platforms, ad networks</td><td>Email tools, SEO, PPC</td><td>Agentic AI, IoT, 6G</td><td>Cloud as OPEX, cloud credits</td><td>XAI and human in the loop</td></tr></tbody></table></div>
 
-  <h3>If you remember only five sentences</h3>
+  <h3>If you remember only eight sentences</h3>
   <ol class="five">
     <li><b>Topic 1:</b> CAT402 mixes technopreneurship and professional development, marked by tests (40%), an assignment (20%), a project (30%) and a presentation (10%).</li>
     <li><b>Topic 2:</b> in the GenAI era you stay valuable through skills, a portfolio, human plus AI and an entrepreneurial mindset, and you check AI instead of copying it.</li>
     <li><b>Topic 3:</b> an e-business is run at strategic, tactical and operational levels, using Pareto and Eisenhower for time and RevOps and technology to join the teams.</li>
     <li><b>Topic 4:</b> an online business earns through revenue models such as catalog, digital content and advertising, sells across channels toward omni-channel, and wins with good design.</li>
     <li><b>Topic 5:</b> web marketing starts from SMART goals and segments, builds relationships through CRM, picks tactics by seven factors, and mixes owned, paid and earned channels.</li>
+    <li><b>Topic 6:</b> we are in the 4th industrial revolution heading toward digital twins, touch over the internet and a possible metaverse, while phones already reshape our habits; build the next thing with a lightbulb moment plus wisdom.</li>
+    <li><b>Topic 7:</b> a tech company survives by minimising CAPEX, pricing with evidence (Van Westendorp), measuring technology and market readiness, managing stakeholders and mixing funding sources.</li>
+    <li><b>Topic 8:</b> build ethically with five pillars (beneficence, non-maleficence, autonomy, justice, explicability), privacy by design, fair and explainable AI, humane design and a five-step pre-launch checklist.</li>
   </ol>
 </section>
 
@@ -861,7 +882,7 @@ PAGE = f'''<!DOCTYPE html>
   {cards_html}
 </section>
 </main>
-<footer class="foot"><p>Built from the CAT402 lecture decks (five lectures), the mini project guidelines and agenda, and the lecturer&rsquo;s practice questions. The slides belong to their lecturers and publishers (Weeks 4 and 5 carry a Cengage Learning copyright line); this page is a student&rsquo;s own summary in own words, with redrawn diagrams. Items marked "my own" are not from the slides. The Exclusive Tips answers are not an official answer key.</p></footer>
+<footer class="foot"><p>Built from the CAT402 lecture decks (eight lectures: five from Weeks 1 to 5 and decks 9 to 11), the mini project guidelines and agenda, and the lecturer&rsquo;s practice questions. The slides belong to their lecturers and publishers (Weeks 4 and 5 carry a Cengage Learning copyright line); this page is a student&rsquo;s own summary in own words, with redrawn diagrams and no slide pictures. The quick checks, scenarios and mock tests are my own practice questions built on the slides. Items marked "my own" are not from the slides. The Exclusive Tips answers are not an official answer key.</p></footer>
 <script>
 {JS}
 </script>
