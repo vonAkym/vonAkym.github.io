@@ -528,7 +528,7 @@ h3.part small { font: 500 .78rem var(--mono); color: var(--muted); }
   .opt:not(:disabled):hover, .mo:hover, .known:hover, .done:hover, .prog .reset:hover { border-color: var(--c, var(--brand)); }
 }
 @media (prefers-reduced-motion: reduce) { .prog .bar i { transition: none; } }
-/* CAT402 only: the 8-topic chain, four per row on wide screens. */
+/* The 8-topic chain (CAT402 and CPC357), four per row on wide screens. */
 @media (min-width: 1001px) { .chain.c8 { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 26px; } .chain.c8 li:nth-child(4n)::after { content: none; } }
 
 </style>

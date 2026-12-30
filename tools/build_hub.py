@@ -17,7 +17,7 @@ subjects = [
  dict(n='0001', code='CMT322', title='Web Engineering and Technologies', hue='#3cc4c6', ready=True, href='cmt322/',
       text='Seven weeks told as one story: from chaotic projects to a usable design, then protocols, servers and sessions.'),
  dict(n='0002', code='CPC357', title='IoT Architecture and Smart Applications', hue='#f0b429', ready=True, href='cpc357/',
-      text='Seven topics told as one story: from the IoT system map to sensors, circuits, networks, protocols, the cloud and security. With quick checks, mock tests and progress tracking.'),
+      text='Eight topics told as one story: from the IoT system map to sensors, circuits, networks, protocols, the cloud, analytics and security. With quick checks, mock tests and progress tracking.'),
  dict(n='0003', code='CST435', title='Parallel and cloud computing', hue='#ff7a6e', ready=True, href='cst435/',
       text='Eleven topics told as one story: from why one core stalled to threads, MPI, GPUs, OpenMP and the virtual machines under the cloud. With quick checks, mock tests and progress tracking.'),
  dict(n='0004', code='CAT402', title='Professional and Technopreneurship Development', hue='#8da2ff', ready=True, href='cat402/',
@@ -99,7 +99,8 @@ rows6 = ''.join(f'<li><a href="cat402/#week-{int(n)}"><span class="wn">Topic {n}
 topics7 = [('01', 'The IoT system', 'Features, ecosystem, enablers'), ('02', 'Sensors and actuators', 'Sense and act'),
            ('03', 'Circuit and embedded systems', 'Power and a brain'), ('04', 'IoT networks', 'From RFID to LoRaWAN and NB-IoT'),
            ('05', 'IoT protocols', '6LoWPAN, CoAP and MQTT'), ('06', 'Cloud technology', 'Service models, pipeline, sizing'),
-           ('07', 'Data and security', 'Clean it, store it, protect it')]
+           ('07', 'Data and analytics', 'Clean it, store it, learn from it'),
+           ('08', 'Security, trust and privacy', 'Attacks, crypto, trust and PDPA')]
 topics8 = [('01', 'The idea and the plan', 'Modules, phases, way of working'), ('02', 'The data', 'OSM, sample places, database, road graph'),
            ('03', 'Hidden gems and search', 'The rule, filters and ranking'), ('04', 'The route planner', 'Dijkstra and Ant Colony Optimisation'),
            ('05', 'The proof', 'Feasibility results and honest limits'), ('06', 'The application', 'API, web app, security and tests')]
@@ -513,7 +514,7 @@ PAGE = f'''<!DOCTYPE html>
   <div class="halo" data-loop><span class="orb big" aria-hidden="true"></span><span class="orbit" aria-hidden="true"><span class="sx"><span class="sy"><i class="dot"></i></span></span></span><span class="orbit two" aria-hidden="true"><span class="sx"><span class="sy"><i class="dot"></i></span></span></span></div>
 </div>
 <div class="wrap"><div class="stats">
-  <div><b>09</b><span>Subjects</span></div><div><b>09</b><span>Ready now</span></div><div><b>335</b><span>Flashcards</span></div>
+  <div><b>09</b><span>Subjects</span></div><div><b>09</b><span>Ready now</span></div><div><b>352</b><span>Flashcards</span></div>
 </div></div></section>
 
 <section class="s" id="method"><div class="wrap">
@@ -568,7 +569,7 @@ PAGE = f'''<!DOCTYPE html>
 
 <section class="s" id="topics-cpc357" data-sem="y4s1"><div class="wrap">
   <p class="kicker">CPC357 · IoT Architecture and Smart Applications</p>
-  <h2>Seven topics, one chain.</h2>
+  <h2>Eight topics, one chain.</h2>
   <p class="sub">Each topic starts from the gap the last one left behind, with quick checks and a mock test at the end. Jump straight in.</p>
   <ul class="weeks">{rows7}</ul>
 </div></section>
