@@ -1,18 +1,22 @@
 #!/usr/bin/env python3
 """CPC357 IoT Architecture and Smart Applications notes page.
-Sources (all from the owner's folders): current-year decks Lecture 1 Introduction to IoT (added 11 Nov 2026), 2 Sensors and Actuators,
-3 IoT Circuit, 4 Embedded System, 5 IoT Networks (Mohd Nadhir Ab Wahab, USM); older Learning Materials decks for extra depth and for the
-topics this year's folder does not have yet: Chapters 1 and 2 (Yung-Wey Chong, USM) and the IoT Protocol, Cloud Technology, Data Analytics
-and Security decks (Mohd Nadhir, 2024/25);
-the project brief. Content rules: only what is in the decks; my own summaries, calculations and readings of figures are labelled on the page.
+Sources (all from the owner's folders and uploads): this year's decks Lecture 1 Introduction to IoT (added 11 Nov 2026), 2 Sensors and Actuators,
+3 IoT Circuit, 4 Embedded System, 5 IoT Networks (Mohd Nadhir Ab Wahab, USM); IoT Networks, IoT Protocols (updated) and Cloud Technology v2
+(Yung-Wey Chong, USM, added 30 Dec 2026); older Learning Materials decks for extra depth and for Topic 7, which this year's files do not cover yet:
+Chapters 1 and 2 (Yung-Wey Chong) and the Data Analytics and Security decks (Mohd Nadhir, 2024/25); the project brief.
+Content rules: only what is in the decks; my own summaries, calculations and readings of figures are labelled on the page.
 Diagrams are redrawn as inline SVG; no slide images.
 
-Topics (my own grouping of the 13 decks): 1 = Lecture 1 + older Chapters 1+2, 2 = Sensors and Actuators, 3 = IoT Circuit + Embedded System,
-4 = IoT Networks + IoT Protocol, 5 = Cloud + Data Analytics + Security."""
+Topics: 1 = Lecture 1 + older Chapters 1+2, 2 = Sensors and Actuators, 3 = IoT Circuit + Embedded System, 4 = IoT Networks, 5 = IoT Protocols,
+6 = Cloud Technology (4 to 6 are in cpc357_more.py), 7 = Data Analytics + Security.
+Quick checks, scenarios, mock tests and progress tracking are in cpc357_engage.py (localStorage key storymode-cpc357-v1)."""
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)  # repo root (the folder that GitHub Pages serves)
 from notes_lib import mindmap, terms, psn, qa, week, E
+from cpc357_engage import quiz, scenario, mock, done_button, progress_bar
+from engage_lib import flashcards
+import cpc357_more
 
 OUT = os.path.join(ROOT, 'cpc357')
 os.makedirs(OUT, exist_ok=True)
@@ -79,23 +83,15 @@ MAPS = {
    ('Boards', ['Arduino', 'Raspberry Pi', 'Maker Feather AIoT S3', 'Factors: power, memory, pins']),
    ('Arduino program', ['setup() once, loop() forever', 'pinMode, digitalWrite', 'digitalRead, analogRead', 'analogWrite, servo write'])],
   'Mind map of Topic 3: circuit basics with Ohm law, series and parallel circuits, and embedded systems programming'),
-4: mindmap('Networks and Protocols',
-  [('Network basics', ['PAN, LAN, WAN', 'End and intermediary devices', 'Ethernet local, IP remote', 'Routers direct packets']),
-   ('Wireless basics', ['Modulation of a carrier', 'Short vs long range', 'High vs low power', 'Few vs many devices']),
-   ('Wireless kinds', ['RFID and NFC', 'Bluetooth LE, ZigBee', 'Wi-Fi, 6LoWPAN', 'LoRaWAN, Sigfox, cellular'])],
-  [('Internet and transport', ['IPv6: 128-bit addresses', 'IANA, RIR, ISP', 'TCP: reliable', 'UDP: fast, best effort']),
-   ('REST and CoAP', ['REST: resource URLs', 'CoAP: 4-byte header on UDP', 'GET POST PUT DELETE', 'Caching with Max-Age']),
-   ('MQTT', ['Publish and subscribe', 'Broker and topics', 'QoS 0, 1, 2', 'Retained, last will'])],
-  'Mind map of Topic 4: network basics, wireless technologies, internet layers and the REST, CoAP and MQTT protocols'),
-5: mindmap('Cloud, Data, Security',
-  [('Cloud basics', ['On-demand, pay as you go', 'Five NIST characteristics', 'IaaS, PaaS, SaaS', 'Public, private, hybrid']),
-   ('Cloud benefits', ['Variable instead of capital cost', 'Economies of scale', 'Speed and agility', 'Go global in minutes']),
-   ('Data in IoT', ['Volume, velocity, veracity', 'Garbage in, garbage out', 'Noise, anomalies, gaps', 'Data fusion'])],
+7: mindmap('Data and Security',
+  [('Data in IoT', ['Volume, velocity, veracity', 'Garbage in, garbage out', 'Noise, anomalies, gaps']),
+   ('Quality fixes', ['Noise reduction', 'Anomaly detection, cleansing', 'Missing value prediction', 'Data fusion']),
+   ('Analytics', ['Predictive maintenance', 'Smart-city traffic signals', 'Edge computing for volume'])],
   [('Databases', ['RDBMS: schema, ACID', 'NoSQL: flexible, BASE', 'Scale up vs scale out']),
    ('Security', ['Confidentiality', 'Integrity', 'Availability', 'Authentication, encryption']),
    ('Trust and privacy', ['Secure protocols: TLS, DTLS', 'Data minimisation', 'User consent', 'Transparency']),
    ('Real attacks', ['Mirai: default passwords', 'Verkada, Ring cameras', 'SILEX, ChargePoint'])],
-  'Mind map of Topic 5: cloud computing, IoT data and databases, and security, trust and privacy'),
+  'Mind map of Topic 7: IoT data quality, analytics and databases, and security, trust and privacy'),
 }
 
 SRC12 = '<p class="small src"><b>Source of this topic:</b> this year&rsquo;s Lecture 1, &ldquo;Introduction and Architecture of IoT System&rdquo; (dated 11 Nov 2026, Mohd Nadhir Ab Wahab). Most of its 26 slides are pictures and charts, so several parts below are my reading of a figure, and I say so. The last part, marked &ldquo;older deck&rdquo;, comes from the Learning Materials Chapters 1 and 2 (Dr Yung-Wey Chong), which go deeper into architecture.</p>'
@@ -216,7 +212,7 @@ w1_vis = f'''
     <div class="l"><b>2. Data blend, associate and enrich</b><span>Big data integration and analytics. Tools shown: MongoDB, Spark, Hadoop.</span></div>
     <div class="l"><b>3. Real-time insights and analytics</b><span>Real-time insights, actionable alerts, enterprise system integration, data lakes.</span></div>
   </div>
-  <p class="small">REST and MQTT are explained in Topic 4; databases and big data in Topic 5.</p>
+  <p class="small">REST and MQTT are explained in Topic 5; databases and big data in Topic 7.</p>
 
   <h3>The IoT ecosystem</h3>
   {d_eco}
@@ -238,7 +234,7 @@ w1_vis = f'''
   <tr><th>Network</th><td>TCP/UDP, IPv6/IPv4, 802.1x / EAP-TLS based access control, 6LoWPAN (RFC 6282), ZigBee NWK</td></tr>
   <tr><th>Link</th><td>IEEE 802.15.4 MAC (with 802.15.4e enhancements), IEEE P1901.2 MAC</td></tr>
   <tr><th>PHY (physical)</th><td>IEEE 802.15.4 2.4 GHz DSSS, IEEE 802.15.4g, IEEE P1901.2 PHY; and, spanning link and PHY, IEEE 802.11 Wi-Fi, IEEE 802.3 Ethernet, IEEE 802.16 WiMax, 2G/3G/LTE mobile</td></tr></tbody></table></div>
-  <p class="small">The lecturer shows this figure without explanation. You do not need every name; the point is that IoT uses <b>many standards at every layer</b>. Topic 4 explains the ones the course uses (Wi-Fi, 6LoWPAN, UDP, CoAP, MQTT).</p>
+  <p class="small">The lecturer shows this figure without explanation. You do not need every name; the point is that IoT uses <b>many standards at every layer</b>. Topics 4 and 5 explain the ones the course uses (Wi-Fi, 6LoWPAN, UDP, CoAP, MQTT).</p>
 
   <h3>Older deck: architecture in more depth</h3>
   <p class="small"><b>Everything from here to the end of this topic is from the older Learning Materials Chapters 1 and 2 (Dr Chong), not this year&rsquo;s Lecture 1.</b> It fills in the architecture that this year&rsquo;s slides only show as pictures. Confirm with your lecturer whether it is examinable.</p>
@@ -311,7 +307,7 @@ w1_boss = ''.join([
  qa('Older deck: list the eight design considerations.',
   '''<p>Scalability, reliability and availability, security and privacy, performance, interoperability, power efficiency, cost, maintainability.</p>''', 10),
  qa('Older deck: how does the IoT protocol stack differ from the conventional web stack?',
-  '''<p>Application layer: CoAP or MQTT with binary or JSON payload instead of HTTP with HTML, XML or JSON. Transport: UDP. Internet layer: IPv6 with 6LoWPAN. Link: 802.X MAC and PHY instead of Ethernet. Each choice suits low-power, small devices (the reason is spelled out in Topic 4).</p>''', 11),
+  '''<p>Application layer: CoAP or MQTT with binary or JSON payload instead of HTTP with HTML, XML or JSON. Transport: UDP. Internet layer: IPv6 with 6LoWPAN. Link: 802.X MAC and PHY instead of Ethernet. Each choice suits low-power, small devices (the reason is spelled out in Topic 5).</p>''', 11),
  qa('Older deck: for the MediCare scenario, name two design considerations that matter most and say why. (The slides give no answer; this is my own reasoning.)',
   '''<p><b>My reasoning:</b> power efficiency, because the target is one battery change per year across 5000 assets; and security and privacy, because the hospital needs HIPAA compliance. Cost also matters because of the $200,000 budget. The slides leave the actual answers open.</p>''', 12),
 ])
@@ -501,136 +497,22 @@ w3_boss = ''.join([
   '''<p>No, it is not pressed. The internal pull-up ties the pin to 5 V, so an open button reads HIGH; pressing the button connects the pin to ground and it reads LOW. analogRead gives 0 to 1023 for 0 to 5 V, so 2.5 V gives about 512 (the slide&rsquo;s figure).</p>''', 6),
 ])
 
-# ====================================================================== topic 4
-d_osi = svg(700, 256,
-    '<text class="tb" x="120" y="18" text-anchor="middle">TCP/IP model</text><text class="tb" x="580" y="18" text-anchor="middle">OSI model</text>'
-    + box(10, 30, 220, 42, ['Application']) + box(10, 80, 220, 42, ['Host-to-host (transport)']) + box(10, 130, 220, 42, ['Internet']) + box(10, 180, 220, 42, ['Network access'])
-    + ''.join(box(470, 30 + 28 * i, 220, 26, [t], bold=False) for i, t in enumerate(['Application', 'Presentation', 'Session', 'Transport', 'Network', 'Data link', 'Physical']))
-    + arr(230, 51, 470, 71, 'os', both=True, dash=True) + arr(230, 101, 470, 127, 'os', both=True, dash=True)
-    + arr(230, 151, 470, 155, 'os', both=True, dash=True) + arr(230, 201, 470, 197, 'os', both=True, dash=True)
-    + txt(350, 248, 'Matches drawn by me from the slide figure', 'ts'),
-    'Redrawn: the TCP/IP four-layer model beside the seven-layer OSI model, with matching layers', 'os')
+# ====================================================================== topics 4 to 6 (cpc357_more.py)
+MORE = cpc357_more.build(svg, box, txt, arr, ln)
+MAPS.update(MORE['maps'])
 
-d_mq = svg(700, 160,
-    box(10, 20, 130, 50, ['Publisher', 'temperature sensor'], small_rest=True) + box(10, 90, 130, 50, ['Publisher', 'pacemaker monitor'], small_rest=True)
-    + box(270, 50, 150, 60, ['Broker', 'topics, pushes'], 'bxs', small_rest=True)
-    + box(550, 20, 140, 50, ['Subscriber', 'analytics app'], small_rest=True) + box(550, 90, 140, 50, ['Subscriber', 'dashboard'], small_rest=True)
-    + arr(140, 45, 270, 70, 'mq') + arr(140, 115, 270, 92, 'mq') + arr(420, 70, 550, 45, 'mq') + arr(420, 92, 550, 115, 'mq')
-    + txt(205, 40, 'publish to topic', 'ts') + txt(470, 40, 'push to subscribers', 'ts')
-    + txt(350, 154, 'Publishers do not need to know the subscribers (slide)', 'ts'),
-    'Redrawn: MQTT publishers send messages to topics on a broker, and the broker pushes them to subscribers', 'mq')
-
-SRC4 = '<p class="small src"><b>Source of this topic:</b> this year&rsquo;s Lecture 5 (IoT Networks, dated 19 Nov 2025, Mohd Nadhir Ab Wahab) and the older Learning Materials deck &ldquo;IoT Protocols&rdquo; (Dec 2024) for the internet, transport and application protocols.</p>'
-
-w4_vis = f'''
-  {SRC4}
-  <h3>Part 1: connecting things to a network</h3>
-  <p class="small">A <b>Personal Area Network (PAN)</b> spans a few metres around a person and is common in IoT. A <b>Local Area Network (LAN)</b> covers a small area, is normally high speed and under one administrator. A <b>Wide Area Network (WAN)</b> covers a wide area and may be lower speed with parts from different Internet service providers (ISPs). An <b>end device</b> is the source or destination of a message; <b>intermediary devices</b> connect end devices and join networks; <b>addresses</b> identify devices; <b>media</b> carry the message. <b>Ethernet</b> rules cover communication between local devices; <b>IP</b> covers remote devices; <b>routers</b> direct packets across several networks (routing).</p>
-  <p class="small">IoT devices are often embedded devices working in poor conditions, so they use light protocols (CoAP and MQTT, below). The slides also say IoT traffic carries traceable signatures and confidential data, so devices need a secure framework: authentication, authorization, network-enforced policy and secure analytics.</p>
-  {d_osi}
-  <p class="small">The slides explain that OSI is complex while TCP/IP is widely used, so TCP/IP is the mainstream reference model.</p>
-
-  <h3>Part 2: wireless technologies</h3>
-  <p class="small">A wireless device sends signals as electromagnetic waves: the transmitter encodes and the receiver decodes. <b>Modulation</b> turns digital bits into an analog signal by changing a carrier&rsquo;s frequency, amplitude or phase. There are many technologies because of trade-offs: short or long distance, high or low power, high or low speed, few or many devices, device-to-device or device-to-infrastructure, indoor or outdoor.</p>
-  <div class="tbl-wrap"><table><thead><tr><th>Technology</th><th>Key facts from the slides</th></tr></thead><tbody>
-  <tr><th>RFID</th><td>Tags on objects; readers (interrogators) send a signal and read the response. Passive, active or battery-assisted passive. Range 10 cm to 200 m. Road tolls, building access, inventory.</td></tr>
-  <tr><th>NFC</th><td>13.56 MHz, based on RFID. Read/write mode and peer-to-peer mode. Smart home, contactless payment, asset tracking; passive tags store information.</td></tr>
-  <tr><th>Bluetooth / BLE</th><td>Short-distance PAN, 2.4 GHz ISM band. Fast connection (milliseconds), 1 Mbps. BLE sleeps until reconnection, so batteries last years. Beacons give location services.</td></tr>
-  <tr><th>ZigBee</th><td>IEEE 802.15.4 for layers 1 and 2 plus the ZigBee stack. CSMA with collision avoidance. Low power, low cost, low throughput, up to about 65k nodes, little or no quality-of-service guarantee.</td></tr>
-  <tr><th>6LoWPAN</th><td>Small packets, 16-bit short or 64-bit extended addresses, 250/40/20 kbps, star and mesh, low power and cost, inherently unreliable links.</td></tr>
-  <tr><th>Wi-Fi</th><td>WLAN based on IEEE 802.11; 2.4, 3.6 and 4.9/5.0 GHz bands; range up to 100 m; tablets, laptops, phones.</td></tr>
-  <tr><th>LPWAN</th><td>Low power (months to years), long range (several km), low data rate, deep penetration, wide coverage, sub-GHz bands, public or private deployment.</td></tr>
-  <tr><th>LoRaWAN</th><td>Wide-area link for power-limited devices; extended star topology (gateways relay between end devices and a central network server); 0.3 to 50 kbps; multi-layer encryption with unique keys for application, network and device.</td></tr>
-  <tr><th>Sigfox</th><td>Network provider; ultra narrow band; 140 messages per day per device; 12-byte uplink and 8-byte downlink payload; roaming.</td></tr></tbody></table></div>
-  <p class="small"><b>My reading of the slide figure</b> (bandwidth against range): RFID/NFC and BLE sit at short range and low bandwidth, ZigBee and 802.15.x at short-to-medium range, Wi-Fi variants at higher bandwidth and short-to-medium range, 2G to 5G at medium-to-long range with 5G the highest bandwidth, and LPWAN at long range with low bandwidth. A last slide compares operator strengths (reliability, global coverage, roaming, licensed spectrum, security) with IoT strengths (fast time to market, diversity, developer community) and what each gains when combined (deep coverage, low device cost, long battery life).</p>
-
-  <h3>Part 3: the protocols on top (older deck)</h3>
-  <div class="two"><div><h4>Internet layer</h4><p><b>IPv6</b> uses 128-bit addresses (2 to the power 128, about 3.4 x 10 to the power 38) against IPv4&rsquo;s 32-bit (about 4.3 billion). They are not interoperable. IANA hands blocks to five regional registries, which give blocks to ISPs, which assign addresses to customers.</p></div>
-  <div><h4>Transport layer</h4><p><b>TCP</b>: connection-oriented, highly reliable, time is less critical. <b>UDP</b>: connectionless, best effort, fast and efficient.</p></div></div>
-  <div class="cards3">
-    <div class="c"><h4>REST (RESTful HTTP)</h4><p>The architecture style of the web: every resource has an ID (a URL, for example a sensor&rsquo;s temperature), resources are linked by standard methods, communication is stateless (state is kept on the client).</p></div>
-    <div class="c"><h4>CoAP</h4><p>RESTful services for networked embedded devices. 4-byte header, multicast support, fits a single UDP packet or 802.15.4 frame. Methods GET, POST, PUT, DELETE like HTTP; resources by URI. Caching with the Max-Age option; proxies can cache.</p></div>
-    <div class="c"><h4>Why not plain HTTP/TCP?</h4><p>Constrained networks have very low power (must sleep), tiny computing resources, a need to save bandwidth, about 100 kbit/s, high loss and variable links, so TCP and HTTP are not suitable.</p></div>
-  </div>
-  <p class="small"><b>The next gap (slide):</b> HTTP and CoAP struggle across firewalls (which block incoming connections and hide networks behind one address) and are not event-oriented. IoT needs one-to-many emitting, listening for events, tiny packets in huge volumes, and pushing over unreliable networks. That is the case for MQTT.</p>
-  {d_mq}
-  <h4>MQTT in the slides</h4>
-  <div class="tbl-wrap"><table><thead><tr><th>Feature</th><th>Detail</th></tr></thead><tbody>
-  <tr><th>Model</th><td>Publish/subscribe through a <b>broker</b>; open source and royalty-free; 2-byte minimum overhead; distributes one-to-none, one-to-one or one-to-many.</td></tr>
-  <tr><th>Topics</th><td>Hierarchical with /, for example sensors/COMPUTER1/temperature/HDD1. <b>+</b> matches one level, <b>#</b> matches all remaining levels (sensors/+/temperature/+ and sensors/COMPUTER1/#).</td></tr>
-  <tr><th>Retained message</th><td>The server keeps a message and sends it to new subscribers.</td></tr>
-  <tr><th>Clean session</th><td>If true, subscriptions are removed at the end of the session; if false, they stay (durable).</td></tr>
-  <tr><th>Last will and testament</th><td>A message the server publishes if the client drops unexpectedly, used as an alarm.</td></tr>
-  <tr><th>QoS 0</th><td>At most once, no acknowledgement, can be lost (&ldquo;fire and forget&rdquo;).</td></tr>
-  <tr><th>QoS 1</th><td>At least once; stored at the sender until PUBACK; may arrive more than once.</td></tr>
-  <tr><th>QoS 2</th><td>Exactly once; sender keeps the message until PUBREC; receiver holds the packet ID until it sends PUBCOMP.</td></tr>
-  <tr><th>Security</th><td>Native login is weak (plain-text username and password); use SSL/TLS (adds overhead), client certificates or pre-shared keys, or encrypt the content.</td></tr></tbody></table></div>
-  <div class="tbl-wrap"><table><thead><tr><th></th><th>MQTT</th><th>HTTP</th></tr></thead><tbody>
-  <tr><th>Orientation</th><td>Data centric</td><td>Document centric</td></tr>
-  <tr><th>Pattern</th><td>Publish/subscribe</td><td>Request/response</td></tr>
-  <tr><th>Complexity, size</th><td>Simple; small, compact binary header of 2 bytes</td><td>Complex; large text-based messages</td></tr>
-  <tr><th>Service level</th><td>Three quality-of-service settings</td><td>Same level for all</td></tr>
-  <tr><th>Distribution</th><td>1 to 0, 1 to 1, 1 to n</td><td>1 to 1 only</td></tr></tbody></table></div>
-  <p class="small"><b>Application (slide):</b> monitoring many patients with pacemakers at home: an MQTT client in the home appliance sends diagnostics to the broker; the analytics application subscribed to the topic looks for abnormalities and notifies the clinician.</p>
-'''
-w4_terms = terms([
- ('PAN / LAN / WAN', 'Personal (metres), local (small area, one owner) and wide (large area, several ISPs) networks.'),
- ('Routing', 'Directing a packet to its destination across several networks; routers do it.'),
- ('Modulation', 'Encoding digital bits as changes in a carrier&rsquo;s frequency, amplitude or phase.'),
- ('RFID / NFC', 'Tag-and-reader identification; NFC is short range at 13.56 MHz.'),
- ('BLE', 'Bluetooth Low Energy: sleeps between connections for years of battery life.'),
- ('LPWAN', 'Low-power wide-area networks: long range, low rate, low power. LoRaWAN and Sigfox are examples.'),
- ('IPv6', '128-bit addresses; about 3.4 x 10^38 of them.'),
- ('TCP / UDP', 'Reliable connection-oriented transport / fast best-effort connectionless transport.'),
- ('REST', 'Web architecture style: resources with IDs, stateless communication.'),
- ('CoAP', 'Constrained Application Protocol: 4-byte header, UDP, REST-like.'),
- ('MQTT broker', 'Intermediary that receives published messages and pushes them to topic subscribers.'),
- ('QoS 0 / 1 / 2', 'At most once / at least once / exactly once delivery.'),
- ('Last will', 'A message published automatically if a client disconnects abnormally.'),
-])
-w4_boss = ''.join([
- qa('Distinguish PAN, LAN and WAN, and say which protocols handle local and remote communication.',
-  '''<p>PAN: a few metres around a person (common in IoT). LAN: small area, high speed, one administrator. WAN: wide area, often lower speed, parts from several ISPs. Ethernet rules cover local devices; IP covers remote devices.</p>''', 1),
- qa('Why are there so many wireless technologies? Give three trade-offs and place BLE and LoRaWAN on them.',
-  '''<p>Because of trade-offs: distance (short versus long), power (low versus high), speed (low versus high), number of devices, indoor versus outdoor. BLE: short range, low power, years of battery, up to 1 Mbps. LoRaWAN: long range, low power, low data rate of 0.3 to 50 kbps.</p>''', 2),
- qa('Compare TCP and UDP and explain which suits IoT.',
-  '''<p>TCP is connection-oriented and highly reliable but heavy. UDP is connectionless, fast and best effort. Constrained IoT networks have low power, little computing, high loss and low bandwidth, so the slides call TCP and HTTP unsuitable and the IoT stack uses UDP.</p>''', 3),
- qa('What is CoAP, and how does it relate to HTTP?',
-  '''<p>A RESTful protocol for constrained devices: 4-byte header, multicast support, one message fits a single UDP packet or 802.15.4 frame. It uses the same style of methods (GET, POST, PUT, DELETE) and a subset of HTTP response codes, so it translates easily to HTTP. Responses can be cached using Max-Age.</p>''', 4),
- qa('Explain MQTT publish/subscribe, the wildcards, and the three QoS levels. What does a subscription to sensors/+/temperature/+ receive?',
-  '''<p>Publishers send messages to topics on a broker, which pushes them to subscribers; publishers do not need to know the consumers. + matches one level; # matches all remaining levels. QoS 0: at most once; QoS 1: at least once (PUBACK, possible duplicates); QoS 2: exactly once (PUBREC, PUBCOMP). The subscription receives the temperature of every device and sub-item under sensors, for example all computers and all disks.</p>''', 5),
- qa('Give four differences between MQTT and HTTP.',
-  '''<p>MQTT is data centric, publish/subscribe, simple with a 2-byte header, has three QoS levels and supports 1-to-many. HTTP is document centric, request/response, complex and text-heavy, has one service level and is 1-to-1 only.</p>''', 6),
-])
-# ====================================================================== topic 5
-d_ctl = svg(700, 140,
-    box(20, 24, 170, 56, ['IaaS', 'infrastructure'], small_rest=True) + box(265, 24, 170, 56, ['PaaS', 'platform'], small_rest=True)
-    + box(510, 24, 170, 56, ['SaaS', 'software'], 'bxs', small_rest=True)
-    + arr(190, 52, 265, 52, 'ct') + arr(435, 52, 510, 52, 'ct')
-    + txt(105, 104, 'More control over', 'ts') + txt(105, 120, 'IT resources', 'ts') + txt(595, 104, 'Less control over', 'ts') + txt(595, 120, 'IT resources', 'ts'),
-    'Redrawn: the cloud service models IaaS, PaaS and SaaS, from more control over IT resources to less', 'ct')
-
+# ====================================================================== topic 7
 d_cia = svg(700, 120,
     box(10, 28, 200, 56, ['Confidentiality', 'no unauthorised disclosure'], small_rest=True) + box(250, 28, 200, 56, ['Integrity', 'accurate, unaltered'], small_rest=True)
     + box(490, 28, 200, 56, ['Availability', 'working when needed'], small_rest=True)
     + txt(350, 108, 'The three key aspects of security on the slide', 'ts'),
     'Redrawn: the three key aspects of IoT security, confidentiality, integrity and availability', 'ci')
 
-SRC5 = '<p class="small src"><b>Source of this topic:</b> three older Learning Materials decks by Mohd Nadhir Ab Wahab: Cloud Technology (Jan 2025), Data Analytics for IoT and Smart Applications (Jan 2025) and Security, Trust, and Privacy (Jan 2025). This year&rsquo;s folder does not have them yet, so check they still match your lectures.</p>'
+SRC7 = '<p class="small src"><b>Source of this topic:</b> two older Learning Materials decks by Mohd Nadhir Ab Wahab: Data Analytics for IoT and Smart Applications (Jan 2025) and Security, Trust, and Privacy (Jan 2025). This year&rsquo;s versions are not in your files yet, so check they still match your lectures. This year&rsquo;s cloud deck has its own storage and security tables: see <a href="#week-6">Topic 6</a>.</p>'
 
-w5_vis = f'''
-  {SRC5}
-  <h3>Part 1: cloud computing</h3>
-  <p class="small"><b>Cloud computing</b> is the on-demand delivery of compute power, databases, storage, applications and other IT resources over the internet with pay-as-you-go pricing. The five <b>NIST characteristics</b> (slide figure): on-demand self-service, broad network access, resource pooling, rapid elasticity, measured service. Building blocks on the slides: servers and virtualisation, networking, storage, data centres, middleware, runtime environments, virtualisation software, management and monitoring tools, APIs, security, user interfaces, billing and metering.</p>
-  {d_ctl}
-  <p class="small">The slide labels the three service models IaaS (infrastructure as a service), PaaS (platform) and SaaS (software), with more control on the left and less on the right. A stack figure shows which layers you manage and which the provider manages; the layer-by-layer shading is too small to read reliably, so I only note that the provider manages more as you move toward SaaS (my reading).</p>
-  <div class="tbl-wrap"><table><thead><tr><th>Deployment</th><th>Points on the slide</th></tr></thead><tbody>
-  <tr><th>Public cloud</th><td>Cost-efficient pay-as-you-go, easily scalable, global reach.</td></tr>
-  <tr><th>Private cloud</th><td>Data security and compliance (healthcare, finance), tailored control, dedicated resources for performance.</td></tr>
-  <tr><th>Hybrid cloud</th><td>Balances the two: critical data stays on-premises, less sensitive work uses the public cloud, costs optimised.</td></tr></tbody></table></div>
-  <p class="small"><b>Six advantages (slides):</b> trade capital expense for variable expense (instead of investing in data centres on a forecast, pay only for what you consume); massive economies of scale (the slide names AWS, passing savings on); stop guessing capacity; increase speed and agility; stop spending money running and maintaining data centres; go global in minutes. Cloud IoT platforms shown: ThingWorx, V-ONE, SAP, ThingSpeak, favoriot, AWS, Salesforce, Microsoft Azure, Google Cloud. A smart-home case study asks how the cloud handles large real-time data, how to cut delay for remote control, and which security measures to use; <b>the slide gives no answers.</b></p>
-
-  <h3>Part 2: data from IoT</h3>
+w7_vis = f'''
+  {SRC7}
+  <h3>Part 1: data from IoT</h3>
   <p class="small"><b>Structured data</b> sits in fixed fields in a file or record; <b>unstructured data</b> is raw. Storage can be local, centralised or distributed. IoT data is a massive volume of mixed, streaming, geographically spread data with high speed (<b>velocity</b>), doubtful accuracy (<b>veracity</b>: sleeping nodes, flat batteries, limited sensors) and uneven flow (<b>variability</b>). The slides stress <b>garbage in, garbage out</b>: bad input gives bad decisions, accurate data gives actionable insight. The reasons to analyse: decision making, operational efficiency, real-time monitoring, user experience, scalability, cost reduction, innovation.</p>
   <div class="tbl-wrap"><table><thead><tr><th>Data problem</th><th>Quality fix and techniques (slides)</th></tr></thead><tbody>
   <tr><th>Noise and error</th><td><b>Noise reduction:</b> filtering, smoothing, quality-aware sampling.</td></tr>
@@ -644,7 +526,7 @@ w5_vis = f'''
   <tr><th>Transactions</th><td><b>ACID:</b> atomic, consistent, isolated, durable</td><td><b>BASE:</b> basically available, soft state, eventually consistent</td></tr></tbody></table></div>
   <p class="small">The slide says IoT data gathering is <b>not uniform</b>, which is the argument for NoSQL (my link: this is why a flexible schema suits sensors). Popular analytics tools shown: Apache Spark, TensorFlow, Power BI, Kibana, Tableau, SAP. Case studies: predictive maintenance on factory machines (less unplanned downtime) and smart-city traffic signals (less congestion). Challenges and answers: <b>volume</b> (distributed computing, cloud, <b>edge computing</b> near the source), <b>variety</b>, <b>real-time processing</b>, <b>interoperability</b>; plus security (encryption in transit and at rest, access control, audits) and privacy (anonymise and aggregate, follow regulations, be transparent).</p>
 
-  <h3>Part 3: security, trust and privacy</h3>
+  <h3>Part 2: security, trust and privacy</h3>
   {d_cia}
   <div class="cards3">
     <div class="c"><h4>Security</h4><p>Measures that protect connected devices, networks and data from unauthorised access, attacks and disruption. Challenges: many devices, secure transmission, limited processing power and memory, firmware flaws, no uniform standards.</p></div>
@@ -658,10 +540,7 @@ w5_vis = f'''
   <tr><th>Data integrity</th><td>Detect tampering: hash functions and checksums.</td></tr></tbody></table></div>
   <p class="small"><b>Real cases on the slides:</b> <b>Mirai</b> botnet scans for IoT devices and logs in if the default username and password were never changed. <b>Verkada</b>: attackers used admin credentials found online to reach feeds from over 150,000 cameras. <b>Ring</b>: weak, recycled and default credentials exposed live feeds. <b>SILEX</b> malware deleted device firmware. <b>ChargePoint</b> EV charger flaws let attackers set the maximum charging current, which could disable the home electrical system. <b>Pattern across the cases (my note):</b> most began with default or weak credentials, which links straight to the authentication row above. Fixes for privacy: design it in from the start, inform users, give control over shared data, minimum collection, update and patch, work with legal experts.</p>
 '''
-w5_terms = terms([
- ('Cloud computing', 'On-demand delivery of IT resources over the internet with pay-as-you-go pricing.'),
- ('IaaS / PaaS / SaaS', 'Infrastructure, platform and software as a service; control over IT resources falls from left to right.'),
- ('Public / private / hybrid cloud', 'Shared pay-as-you-go cloud / dedicated cloud for strict data rules / a mix of both.'),
+w7_terms = terms([
  ('Structured data', 'Data in fixed fields in a file or record.'),
  ('Velocity, veracity, variability', 'Speed of data, how accurate it is, and how unevenly it flows.'),
  ('GIGO', 'Garbage in, garbage out: poor input data gives poor decisions.'),
@@ -674,21 +553,15 @@ w5_terms = terms([
  ('TLS / DTLS', 'Transport security for MQTT / for CoAP (the slide pairs them).'),
  ('Data minimisation', 'Collect only the data needed for the purpose.'),
 ])
-w5_boss = ''.join([
- qa('Define cloud computing and list the five NIST characteristics.',
-  '''<p>On-demand delivery of compute, storage, databases, applications and other IT resources via the internet, with pay-as-you-go pricing. NIST characteristics: on-demand self-service, broad network access, resource pooling, rapid elasticity, measured service.</p>''', 1),
- qa('Compare public, private and hybrid clouds and choose one for a hospital asset tracker with patient-related data. (The choice is my reasoning.)',
-  '''<p>Public: cheap, scalable, global. Private: tight security and compliance, dedicated performance. Hybrid: sensitive data stays on-premises while less sensitive work uses the public cloud. <b>My reasoning:</b> hybrid or private, because the slides link private cloud to regulated sectors such as healthcare; the slides do not decide this case.</p>''', 2),
- qa('Give four of the six advantages of cloud computing on the slides.',
-  '''<p>Trade capital expense for variable expense; massive economies of scale; stop guessing capacity; increase speed and agility; stop spending money on running data centres; go global in minutes.</p>''', 3),
+w7_boss = ''.join([
  qa('Why does garbage in mean garbage out matter for IoT, and what four data quality techniques fix it?',
-  '''<p>IoT data can be noisy, missing or unreliable (sleeping nodes, flat batteries, limited sensors), and computers process bad input without question, leading to bad decisions. Fixes: noise reduction (filtering, smoothing, quality-aware sampling), anomaly detection and cleansing, missing value prediction (imputation, interpolation) and data fusion.</p>''', 4),
+  '''<p>IoT data can be noisy, missing or unreliable (sleeping nodes, flat batteries, limited sensors), and computers process bad input without question, leading to bad decisions. Fixes: noise reduction (filtering, smoothing, quality-aware sampling), anomaly detection and cleansing, missing value prediction (imputation, interpolation) and data fusion.</p>''', 1),
  qa('Compare relational and NoSQL databases on schema, scaling and transactions. Which fits IoT?',
-  '''<p>Relational: predefined schema, scale up, ACID transactions. NoSQL: no fixed schema, scale out by partitioning and replication, BASE transactions (eventual consistency). The slides stress that IoT data is not uniform, which suits NoSQL (my link; the slide shows the contrast rather than a verdict).</p>''', 5),
+  '''<p>Relational: predefined schema, scale up, ACID transactions. NoSQL: no fixed schema, scale out by partitioning and replication, BASE transactions (eventual consistency). The slides stress that IoT data is not uniform, which suits NoSQL (my link; the slide shows the contrast rather than a verdict).</p>''', 2),
  qa('Define the three key aspects of IoT security and give one real case that broke the first of them.',
-  '''<p>Confidentiality: no disclosure to unauthorised parties. Integrity: data and device operations stay accurate. Availability: systems are working when needed. A confidentiality case: Verkada, where attackers used admin credentials found online to reach private feeds from over 150,000 cameras.</p>''', 6),
+  '''<p>Confidentiality: no disclosure to unauthorised parties. Integrity: data and device operations stay accurate. Availability: systems are working when needed. A confidentiality case: Verkada, where attackers used admin credentials found online to reach private feeds from over 150,000 cameras.</p>''', 3),
  qa('What stopped Mirai-style attacks being easy, according to the slides, and what controls match?',
-  '''<p>Mirai logs in with the default username and password, so changing defaults and using strong authentication (strong passwords, certificates, multi-factor) with authorization (RBAC, least privilege) blocks it. Regular updating of firmware and access policies also helps (best-practice lists on the slides).</p>''', 7),
+  '''<p>Mirai logs in with the default username and password, so changing defaults and using strong authentication (strong passwords, certificates, multi-factor) with authorization (RBAC, least privilege) blocks it. Regular updating of firmware and access policies also helps (best-practice lists on the slides).</p>''', 4),
 ])
 
 # ====================================================================== project section
@@ -717,7 +590,7 @@ w_pj = f'''
   <p class="small"><b>Rules that cost marks:</b> the repository and video links must be inside the PDF report (links sent by email are not accepted); broken or inaccessible links lose marks; check them before submitting. The work must be your own: no copying internet projects or another student&rsquo;s work; plagiarism can mean an F for the report or the whole coursework. <b>The brief does not state the video time limit,</b> only that the rubric measures work &ldquo;within time limit&rdquo;; ask your lecturer.</p>
   <h3>Assignment 1 (review of IoT applications)</h3>
   <p class="small">The brief in your folder (<b>CPC357 - Assignment 1_v1.pdf</b>) asks a group of 2 to review <b>four recent-trend IoT applications</b> in a report of at most <b>15 pages</b> excluding references (Times New Roman 12, single spacing), with a cover page, figures, comparison tables, recent references, and layman&rsquo;s wording. It counts for <b>10%</b> of the course grade, graded A to F; the rubric is Style and format 10%, Contents 60% (must pass the Turnitin plagiarism filter), Language 10%, Structure 10%, Completeness and accuracy 10%. <b>Check the date:</b> this file is headed Semester 1, 2023/2024 and gives a due date of 1 December 2022, so confirm this year&rsquo;s deadline on eLearn.</p>
-  <p class="small"><b>My own links, not from the brief:</b> sensors and actuators (Topic 2) and boards (Topic 3) feed the hardware documentation; the network and protocol choice (Topic 4, for example MQTT) feeds the architecture diagram; cloud, database and visualisation choices (Topic 5) feed the integration; security and privacy (Topic 5) feed the SDG 11 impact discussion.</p>
+  <p class="small"><b>My own links, not from the brief:</b> sensors and actuators (Topic 2) and boards (Topic 3) feed the hardware documentation; the network (Topic 4) and protocol choice (Topic 5, for example MQTT) feed the architecture diagram; cloud and storage choices (Topic 6) and data quality (Topic 7) feed the integration; security and privacy (Topic 7) feed the SDG 11 impact discussion.</p>
 </section>
 '''
 
@@ -732,12 +605,18 @@ story = [
  (3, 'Circuit and embedded system', 'Sensors and actuators need a powered, closed circuit and something to decide.',
   'Ohm&rsquo;s law and series/parallel circuits for power; a microcontroller running Arduino code for decisions.',
   'One working device is alone. How does it talk to others?'),
- (4, 'Networks and protocols', 'Devices are small, battery-powered and sit on poor links, but must reach distant systems.',
-  'Pick the right wireless technology, then light protocols on UDP: CoAP and MQTT.',
-  'Data now arrives in huge, messy volumes. Where does it go and how is it protected?'),
- (5, 'Cloud, data and security', 'Piles of unreliable data, and a connected world open to attack.',
-  'Cloud storage and platforms, data quality and databases, and security, trust and privacy controls.',
-  'This is the end of the material in the folder; the project puts the whole chain together.'),
+ (4, 'IoT networks', 'Devices are small, battery-powered and sit on poor links, but must reach distant systems.',
+  'Pick a topology and a wireless technology by trade-offs: range, power, data rate.',
+  'The radio only carries bits. What language do devices speak without wasting battery?'),
+ (5, 'IoT protocols', 'HTTP over TCP is too heavy for small, sleepy devices on lossy links.',
+  '6LoWPAN fits IPv6 into tiny frames, CoAP brings REST to UDP, and MQTT publishes through a broker.',
+  'Thousands of devices now send messages non-stop. What receives, stores and runs all of it?'),
+ (6, 'Cloud technology', 'Messages need a place to land, be stored and be processed, and load comes in bursts.',
+  'Rent it on demand: a cloud pipeline with the right service model, storage and local/cloud split.',
+  'The data is stored, but is it any good, and who else can reach it?'),
+ (7, 'Data and security', 'Piles of unreliable data, and a connected world open to attack.',
+  'Data quality fixes, the right database, and security, trust and privacy controls.',
+  'This is the end of the material so far; the project puts the whole chain together.'),
 ]
 story_html = '<ol class="story">' + ''.join(
     f'<li class="w{n}"><a href="#week-{n}"><span class="wk">Topic {n}</span><h3>{t}</h3>'
@@ -754,8 +633,12 @@ numbers = [('1999', 'Kevin Ashton uses the term &ldquo;Internet of Things&rdquo;
            ('40 kHz', 'ultrasonic sensor sound'), ('13.56 MHz', 'NFC frequency'), ('2.4 GHz', 'Bluetooth ISM band'),
            ('1 Mbps', 'Bluetooth data rate'), ('~65k', 'ZigBee node limit'), ('0.3 to 50 kbps', 'LoRaWAN data rate'),
            ('140 / day, 12 B, 8 B', 'Sigfox messages per device, uplink and downlink payload'),
-           ('128-bit vs 32-bit', 'IPv6 vs IPv4 address size'), ('4 bytes / 2 bytes', 'CoAP header / MQTT minimum overhead'),
-           ('QoS 0, 1, 2', 'at most / at least / exactly once'), ('5', 'NIST cloud characteristics'), ('6', 'cloud advantages on the slides'),
+           ('10 cm to 200 m', 'RFID range'), ('up to 100 m', 'Wi-Fi range'),
+           ('128-bit vs 32-bit', 'IPv6 vs IPv4 address size'), ('1280 vs 127 bytes', 'packet size IPv6 links must carry vs the 802.15.4 frame limit (why 6LoWPAN exists)'),
+           ('20+ / 8 / 4 / 2 bytes', 'TCP / UDP / CoAP / MQTT minimum header'), ('1883 / 8883', 'MQTT port / MQTT over TLS port'),
+           ('2 s, doubled, 4 retries', 'CoAP CON retransmission'), ('60 s', 'default CoAP Max-Age'), ('1 / 2 / 4', 'packets for QoS 0 / 1 / 2'),
+           ('QoS 0, 1, 2', 'at most / at least / exactly once'), ('5 / 3 / 4', 'NIST cloud characteristics / service models / deployment models'), ('6', 'cloud advantages on the slides'),
+           ('167/s, 14.4 M, 2.88 GB', '10,000 devices x 200 bytes every 60 s: messages per second, messages and data per day'),
            ('150,000', 'cameras reached in the Verkada hack'), ('35 / 35 / 10 / 20', 'project rubric: design, documentation, SDG 11, presentation (%)'),
            ('3 Jan 2027, 11.59 pm', 'project due date')]
 numbers_html = '<ul class="nums">' + ''.join(f'<li><b>{a}</b><span>{b}</span></li>' for a, b in numbers) + '</ul>'
@@ -768,7 +651,14 @@ traps = [
  'Ultrasonic distance divides the echo time by 2 (out and back); the slide only says time-of-flight.',
  'A microprocessor is only a CPU; a microcontroller has CPU, memory and peripherals on one chip.',
  'TCP/IP model has four layers (application, host-to-host, internet, network access); OSI has seven.',
- 'CoAP runs on UDP with a 4-byte header; MQTT uses a broker with a 2-byte minimum overhead.',
+ 'CoAP runs on <b>UDP</b> (4-byte header); MQTT runs on <b>TCP</b> through a broker (2-byte minimum header). MQTT is light, but it is not a UDP protocol.',
+ 'The token matches a response to a request; the Message ID matches an ACK to a message.',
+ '# must be the last level of a subscription; greenhouse/#/temperature is invalid.',
+ 'A normal DISCONNECT does <b>not</b> trigger the last will. The effective QoS is the lower of the two hops.',
+ 'NB-IoT is cellular (licensed spectrum, 3GPP); LoRaWAN and Sigfox are the LPWAN examples with their own slides.',
+ 'Mesh relays must stay awake, so a mesh is not the lowest-energy choice; a star is.',
+ 'NIST has <b>four</b> deployment models. Multi-cloud is on the slide as a fifth row but is not a NIST model.',
+ 'Elasticity includes <b>releasing</b> resources; scalability is only about coping with growth.',
  'MQTT: + is one level, # is all remaining levels. QoS 1 may deliver twice; QoS 2 delivers exactly once.',
  'IaaS gives the most control, SaaS the least. Hybrid keeps sensitive data on-premises.',
  'ACID goes with relational databases, BASE with NoSQL. Relational scales up, NoSQL scales out.',
@@ -777,7 +667,7 @@ traps = [
  'Sensor: physical quantity <b>to</b> electrical signal. Actuator: electrical signal <b>to</b> physical quantity. Do not swap them.',
  'The Lecture 1 market and growth figures are old forecasts for 2020 and 2025 from different sources, so they do not agree with each other (50.1 billion devices vs 25+ billion systems).',
  'The gateway, eight design considerations and four-step flow in Topic 1 are from the older deck, not this year&rsquo;s Lecture 1.',
- 'Topic 5, the protocol part of Topic 4 and the last part of Topic 1 come from older decks (2024/25), not this year&rsquo;s folder; confirm they match your lectures.',
+ 'Topic 7 and the last part of Topic 1 come from older decks, not this year&rsquo;s files; confirm they match your lectures.',
 ]
 traps_html = '<ul class="traps">' + ''.join(f'<li>{t}</li>' for t in traps) + '</ul>'
 cards = [
@@ -807,53 +697,47 @@ cards = [
  ('Microprocessor vs microcontroller', 'CPU only, needs external parts / computer on a chip with memory and peripherals.'),
  ('setup() and loop()', 'setup runs once after power-up or reset; loop repeats.'),
  ('INPUT_PULLUP', 'Internal pull-up to 5 V: open button reads HIGH, pressed reads LOW.'),
- ('PAN, LAN, WAN', 'Personal (metres), local (small area, one owner), wide (large area, many ISPs).'),
- ('BLE', '2.4 GHz, sleeps between connections, years of battery, 1 Mbps.'),
- ('LPWAN', 'Low power, long range, low data rate, deep penetration; LoRaWAN and Sigfox.'),
- ('IPv6 vs IPv4', '128-bit (about 3.4 x 10^38) vs 32-bit (about 4.3 billion); not interoperable.'),
- ('TCP vs UDP', 'Connection-oriented reliable / connectionless best effort, fast.'),
- ('CoAP', 'REST-like on UDP, 4-byte header, GET POST PUT DELETE, Max-Age caching.'),
- ('MQTT', 'Publish/subscribe through a broker; topics with + and #; QoS 0, 1, 2; retained; last will.'),
- ('Cloud definition', 'On-demand delivery of IT resources over the internet with pay-as-you-go pricing.'),
- ('IaaS, PaaS, SaaS', 'Infrastructure, platform, software as a service; control drops from IaaS to SaaS.'),
+ *MORE['cards'],
  ('Four data quality fixes', 'Noise reduction, anomaly detection and cleansing, missing value prediction, data fusion.'),
  ('ACID vs BASE', 'Atomic, consistent, isolated, durable / basically available, soft state, eventually consistent.'),
  ('CIA of security', 'Confidentiality, integrity, availability.'),
  ('Mirai lesson', 'It logs in with default credentials; change defaults, use strong authentication.'),
  ('Project at a glance', 'SDG 11 smart city system; hardware + cloud + visualisation; PDF report with repo and video links; due 3 Jan 2027, 11.59 pm.'),
 ]
-cards_html = '<div class="cards" id="cards">' + ''.join(
-    f'<button class="card" type="button" aria-pressed="false"><span class="front">{q}</span><span class="back">{a}</span></button>' for q, a in cards) + '</div>'
+cards_html = flashcards(cards)
 N_CARDS = len(cards)
 
+def W(n, *a):
+    return week(n, *a, mid=quiz(n) + scenario(n), end=mock(n, f'Topic {n}') + done_button(n, f'Topic {n}'))
+
+
 weeks_html = ''.join([
- week(1, '', 'The IoT system', 'What IoT is, why it matters, its features, ecosystem and enablers.',
+ W(1, '', 'The IoT system', 'What IoT is, why it matters, its features, ecosystem and enablers.',
       psn('Physical objects sit outside computer systems: nobody can sense or control them from a distance.',
           'Build in sensors, actuators, software and connectivity so objects collect and exchange data; devices reach a platform through a hub and the network.',
           'The first enablers are sensors and actuators. How do they work?'), MAPS[1], w1_vis, w1_terms, w1_boss),
- week(2, '', 'Sensors and actuators', 'Turning the physical world into signals and signals into action.',
+ W(2, '', 'Sensors and actuators', 'Turning the physical world into signals and signals into action.',
       psn('The world is physical but computers only understand electrical signals.',
           'Sensors give a usable signal for a measurand; actuators turn the controller&rsquo;s signal into motion.',
           'Both need power and a brain: what circuit and computer sit in the middle?'), MAPS[2], w2_vis, w2_terms, w2_boss),
- week(3, '', 'IoT circuit and embedded systems', 'Ohm&rsquo;s law, series and parallel circuits, and programming a microcontroller.',
+ W(3, '', 'IoT circuit and embedded systems', 'Ohm&rsquo;s law, series and parallel circuits, and programming a microcontroller.',
       psn('Sensors and actuators need a closed, powered circuit and something to decide.',
           'Ohm&rsquo;s law and series/parallel analysis; a microcontroller running Arduino code.',
           'One device on its own is isolated: how does it talk to others?'), MAPS[3], w3_vis, w3_terms, w3_boss),
- week(4, '', 'IoT networks and protocols', 'Network basics, wireless technologies, TCP/IP, REST, CoAP and MQTT.',
-      psn('Devices are small and battery-powered on poor links but must reach distant systems.',
-          'Choose the wireless technology by trade-offs; use light protocols on UDP such as CoAP and MQTT.',
-          'Data arrives in huge, messy volumes: where does it go and how is it protected?'), MAPS[4], w4_vis, w4_terms, w4_boss),
- week(5, '', 'Cloud, data and security', 'Cloud services, IoT data quality and databases, security, trust and privacy.',
+] + [W(n, '', t, b, MORE['psn'][n], MAPS[n], MORE['vis'][n], MORE['terms'][n], MORE['boss'][n]) for n, t, b in MORE['weeks']] + [
+ W(7, '', 'Data and security', 'IoT data quality, analytics and databases, then security, trust and privacy.',
       psn('Large amounts of unreliable data, and a connected world open to attack.',
-          'Cloud platforms, data quality methods, suitable databases, and security, trust and privacy controls.',
-          'The folder&rsquo;s material ends here; the project joins all five topics into a working system.'), MAPS[5], w5_vis, w5_terms, w5_boss),
+          'Data quality methods, suitable databases, and security, trust and privacy controls.',
+          'The material so far ends here; the project joins all seven topics into a working system.'), MAPS[7], w7_vis, w7_terms, w7_boss),
 ])
-nav = ('<a class="wx" href="#big-picture">Big picture</a>' + ''.join(f'<a class="w{n}" href="#week-{n}">Topic {n}</a>' for n in range(1, 6))
+nav = ('<a class="wx" href="#big-picture">Big picture</a>' + ''.join(f'<a class="w{n}" href="#week-{n}">Topic {n}</a>' for n in range(1, 8))
        + '<a class="wx" href="#project">Project</a><a class="wx" href="#cheat-sheet">Cheat sheet</a><a class="wx" href="#drill">Flashcards</a>')
 
 CSS = (open(os.path.join(HERE, 'style.css')).read() + open(os.path.join(HERE, 'extra_cst.css')).read()
-       + open(os.path.join(HERE, 'bigp.css')).read() + open(os.path.join(HERE, 'extra_cmt323.css')).read())
-JS = open(os.path.join(HERE, 'script.js')).read()
+       + open(os.path.join(HERE, 'bigp.css')).read() + open(os.path.join(HERE, 'extra_cmt323.css')).read()
+       + open(os.path.join(HERE, 'engage.css')).read()
+       + '\n.week .tbl-wrap + h4, .week .cards3 + h4, .week .dgw + h4 { margin-top: 20px; }\n')
+JS = open(os.path.join(HERE, 'script.js')).read() + open(os.path.join(HERE, 'engage.js')).read()
 
 PAGE = f'''<!DOCTYPE html>
 <html lang="en">
@@ -877,49 +761,54 @@ PAGE = f'''<!DOCTYPE html>
   <a class="back" href="../">&larr; All subjects</a>
   <img class="subj" src="../assets/subjects/cpc357.svg" width="96" height="96" alt="">
   <p class="eyebrow">CPC357 · IoT Architecture and Smart Applications</p>
-  <h1>Topics 1 to 5, as one story</h1>
-  <p class="lead">Every topic exists because the one before it left a gap. Read it as <b>problem, solution, new problem</b>, and the facts hang together.</p>
+  <h1>Topics 1 to 7, as one story</h1>
+  <p class="lead">Every topic exists because the one before it left a gap. Read it as <b>problem, solution, new problem</b>, and the facts hang together. Every topic ends with a <b>quick check</b>, a <b>"You're the engineer"</b> scenario, boss-fight questions and a <b>mock test</b>; your progress is saved in this browser.</p>
   <nav class="jump" aria-label="Jump to a section">{nav}</nav>
 </header>
+{progress_bar()}
 <main>
 
 <section id="big-picture" class="bigp wx">
   <h2 class="sec">Big picture: read this first</h2>
-  <p class="headsup"><b>One question runs through all five topics:</b> how does a physical thing sense the world, act on it, talk to others, and put its data to safe use? Topic 1 is the system map. Topic 2 gives it senses and muscles. Topic 3 gives it power and a brain. Topic 4 lets it talk. Topic 5 gives the data somewhere to go and a way to stay safe.</p>
-  <p class="small"><b>Where the material comes from:</b> this year&rsquo;s folder has Lectures 1 to 5 (introduction, sensors and actuators, circuit, embedded system, networks). The later lectures (protocols, cloud, data, security) are not in it yet, so Topic 5 and the protocol part of Topic 4 come from the older decks in your Learning Materials folder (2024/25). Topic 1 is this year&rsquo;s Lecture 1, with the older deck&rsquo;s architecture detail kept at the end and labelled. Each topic says which decks it uses.</p>
+  <p class="headsup"><b>One question runs through all seven topics:</b> how does a physical thing sense the world, act on it, talk to others, and put its data to safe use? Topic 1 is the system map. Topic 2 gives it senses and muscles. Topic 3 gives it power and a brain. Topic 4 gives it a radio. Topic 5 gives it a language. Topic 6 gives the data somewhere to go. Topic 7 makes the data trustworthy and keeps it safe.</p>
+  <p class="small"><b>Where the material comes from:</b> Topics 1 to 3 use this year&rsquo;s Lectures 1 to 4. Topics 4 to 6 use Dr Yung-Wey Chong&rsquo;s decks added on 30 Dec 2026 (IoT Networks, IoT Protocols, Cloud Technology). Topic 7 (data and security) still comes from the older 2024/25 decks, because this year&rsquo;s versions are not in your files yet. Topic 1 keeps the older deck&rsquo;s architecture detail at the end, labelled. Each topic says which decks it uses.</p>
   <h3>The chain: each topic fixes a gap the last one left</h3>
-  <ol class="chain">
+  <ol class="chain c7">
     <li class="w1"><span class="tn">Topic 1</span><b>The IoT system</b><span class="kw">Features, ecosystem, enablers</span><span class="bridge">But what does it sense and do? &hellip;</span></li>
     <li class="w2"><span class="tn">Topic 2</span><b>Sensors and actuators</b><span class="kw">Measurand, signal chain, motion</span><span class="bridge">But they need power and a brain &hellip;</span></li>
     <li class="w3"><span class="tn">Topic 3</span><b>Circuit and embedded</b><span class="kw">Ohm&rsquo;s law, microcontroller, Arduino</span><span class="bridge">But it is alone &hellip;</span></li>
-    <li class="w4"><span class="tn">Topic 4</span><b>Networks and protocols</b><span class="kw">Wireless, TCP/IP, CoAP, MQTT</span><span class="bridge">But where does the data go? &hellip;</span></li>
-    <li class="w5"><span class="tn">Topic 5</span><b>Cloud, data, security</b><span class="kw">Cloud, quality, databases, protection</span><span class="bridge">Then the project builds the whole chain.</span></li>
+    <li class="w4"><span class="tn">Topic 4</span><b>IoT networks</b><span class="kw">Topologies, BLE, LPWAN, NB-IoT</span><span class="bridge">But what language does it speak? &hellip;</span></li>
+    <li class="w5"><span class="tn">Topic 5</span><b>IoT protocols</b><span class="kw">6LoWPAN, CoAP, MQTT</span><span class="bridge">But where do the messages go? &hellip;</span></li>
+    <li class="w6"><span class="tn">Topic 6</span><b>Cloud technology</b><span class="kw">Service models, pipeline, sizing</span><span class="bridge">But is the data good, and safe? &hellip;</span></li>
+    <li class="w7"><span class="tn">Topic 7</span><b>Data and security</b><span class="kw">Quality, databases, protection</span><span class="bridge">Then the project builds the whole chain.</span></li>
   </ol>
 
-  <h3>How Topic 1 connects to Topic 5</h3>
-  <p class="small">Topic 1 draws the whole system once: devices with sensors and actuators, a hub, the network, a platform with analytics, and the user&rsquo;s remote. Its enablers list is the table of contents for the rest: Topics 2 to 5 open each box in turn, the sensing and acting box (2), the embedded device box (3), the connectivity box (4) and the computing, storage and protection box (5). The project asks you to build all five boxes and show them working.</p>
+  <h3>How Topic 1 connects to Topic 7</h3>
+  <p class="small">Topic 1 draws the whole system once: devices with sensors and actuators, a hub, the network, a platform with analytics, and the user&rsquo;s remote. Its enablers list is the table of contents for the rest: Topics 2 to 7 open each box in turn, the sensing and acting box (2), the embedded device box (3), the connectivity box (4 and 5), the computing and storage box (6) and the analytics and protection box (7). The project asks you to build all of them and show them working.</p>
   <div class="promise tbl-wrap"><table><thead><tr><th>Topic 1 raised &hellip;</th><th>Answered in &hellip;</th></tr></thead><tbody>
     <tr><td>Enablers: sensors and actuators</td><td><b>Topic 2</b>.</td></tr>
     <tr><td>Enabler: embedded systems (Arduino, Raspberry Pi, Maker Feather)</td><td><b>Topic 3</b> (and the circuit that powers it).</td></tr>
-    <tr><td>Enabler: connectivity; the Networks standards figure; REST and MQTT</td><td><b>Topic 4</b>.</td></tr>
-    <tr><td>Enabler: computing; the insights layers (big data, analytics)</td><td><b>Topic 5</b>.</td></tr>
-    <tr><td>Disadvantages: security, privacy, compliance</td><td><b>Topic 5</b> (and the secure framework in Topic 4).</td></tr></tbody></table></div>
+    <tr><td>Enabler: connectivity; the Networks standards figure; REST and MQTT</td><td><b>Topics 4 and 5</b>.</td></tr>
+    <tr><td>Enabler: computing; the insights layers (big data, analytics)</td><td><b>Topics 6 and 7</b>.</td></tr>
+    <tr><td>Disadvantages: security, privacy, compliance</td><td><b>Topic 7</b> (and the cloud security table in Topic 6).</td></tr></tbody></table></div>
 
-  <h3>Four threads that run through all five topics</h3>
+  <h3>Four threads that run through all seven topics</h3>
   <p class="small">These links are my own summary of the slides, to show how the topics connect. They are not slide text.</p>
-  <div class="tbl-wrap"><table><thead><tr><th>Thread</th><th class="t1">Topic 1</th><th class="t2">Topic 2</th><th class="t3">Topic 3</th><th class="t4">Topic 4</th><th class="t5">Topic 5</th></tr></thead><tbody>
-    <tr><th>Small and power-limited</th><td>Small devices feature</td><td>Low-power signals</td><td>Microcontroller, circuit</td><td>BLE, LPWAN, UDP</td><td>Edge computing</td></tr>
-    <tr><th>Signal to data</th><td>Sensor maps to a signal</td><td>ADC</td><td>analogRead</td><td>Payload, topics</td><td>Data quality</td></tr>
-    <tr><th>Trade-offs</th><td>Advantages vs disadvantages</td><td>Choosing a sensor</td><td>Series vs parallel</td><td>Wireless trade-offs</td><td>SQL vs NoSQL</td></tr>
-    <tr><th>Protection</th><td>Security, privacy risks</td><td>Isolation, error control</td><td>Real-time limits</td><td>Secure framework, TLS</td><td>CIA, authentication</td></tr></tbody></table></div>
+  <div class="tbl-wrap"><table><thead><tr><th>Thread</th><th class="t1">Topic 1</th><th class="t2">Topic 2</th><th class="t3">Topic 3</th><th class="t4">Topic 4</th><th class="t5">Topic 5</th><th class="t6">Topic 6</th><th class="t7">Topic 7</th></tr></thead><tbody>
+    <tr><th>Small and power-limited</th><td>Small devices feature</td><td>Low-power signals</td><td>Microcontroller, circuit</td><td>BLE, LPWAN, NB-IoT</td><td>UDP, 4-byte CoAP</td><td>Device shadow, OTA</td><td>Edge computing</td></tr>
+    <tr><th>Signal to data</th><td>Sensor maps to a signal</td><td>ADC</td><td>analogRead</td><td>Modulation</td><td>Payload, topics</td><td>Ingestion, storage</td><td>Data quality</td></tr>
+    <tr><th>Trade-offs</th><td>Advantages vs disadvantages</td><td>Choosing a sensor</td><td>Series vs parallel</td><td>Range, power, rate</td><td>CoAP vs MQTT</td><td>Local vs cloud</td><td>SQL vs NoSQL</td></tr>
+    <tr><th>Protection</th><td>Security, privacy risks</td><td>Isolation, error control</td><td>Real-time limits</td><td>Licensed spectrum, keys</td><td>TLS on 8883</td><td>Identity, least privilege</td><td>CIA, authentication</td></tr></tbody></table></div>
 
-  <h3>If you remember only five sentences</h3>
+  <h3>If you remember only seven sentences</h3>
   <ol class="five">
     <li><b>Topic 1:</b> IoT builds sensors, actuators, software and connectivity into physical things so they collect and exchange data and can be sensed and controlled remotely; it has five key features, four advantages and five disadvantages, and its enablers are the rest of the course.</li>
     <li><b>Topic 2:</b> sensors turn a measurand into a usable signal through a conditioning and ADC chain, and actuators (hydraulic, pneumatic, electric) turn the controller&rsquo;s decision into motion.</li>
     <li><b>Topic 3:</b> Ohm&rsquo;s law (V = I x R) with series and parallel rules powers the circuit, and a microcontroller running setup() and loop() is the brain.</li>
-    <li><b>Topic 4:</b> pick a wireless technology by range, power and rate trade-offs, then use light protocols on UDP: CoAP (REST-like) or MQTT (publish/subscribe with a broker).</li>
-    <li><b>Topic 5:</b> the cloud stores and analyses data, data quality and the right database make it useful, and security, trust and privacy controls (authentication, encryption, minimisation) keep it safe.</li>
+    <li><b>Topic 4:</b> IoT nodes are battery-powered, send bytes and sit on lossy links, so pick the topology and wireless technology by range, power and rate: BLE or ZigBee near, LoRaWAN, Sigfox or NB-IoT far, 4G/5G when speed matters.</li>
+    <li><b>Topic 5:</b> 6LoWPAN fits IPv6 into 127-byte frames, CoAP is REST on UDP for sleepy nodes, and MQTT is publish/subscribe on TCP through a broker, with QoS, retained messages and a last will.</li>
+    <li><b>Topic 6:</b> the cloud is on-demand, pay-as-you-go computing (IaaS, PaaS, SaaS) that ingests, stores and analyses device data, while fast, private or offline work stays local.</li>
+    <li><b>Topic 7:</b> data quality fixes and the right database make data useful, and security, trust and privacy controls (authentication, encryption, minimisation) keep it safe.</li>
   </ol>
 </section>
 
