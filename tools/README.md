@@ -26,7 +26,7 @@ Python 3 only, no packages needed.
 | `cst435_engage.py` | CST435 | Quick checks, scenarios and mock tests for all 11 topics (localStorage key `storymode-cst435-v1`) |
 | `extra_cst435.css` | CST435 | CST435-only styles for Topics 6 to 11 (colours w9 to w11, process, VM/container stacks, schedules) |
 | `build_cmt323.py` | CMT323 | CMT323 notes page (Weeks 1 to 3) with its own small SVG helpers |
-| `build_cpc357.py` | CPC357 | CPC357 notes page (Topics 1 to 5, Project). Same helpers and CSS as CAT402 |
+| `build_cpc357.py` | CPC357 | CPC357 notes page (Topics 1 to 7, Project). Same helpers and CSS as CAT402. Topics 4 to 6 content in `cpc357_more.py`; engagement content in `cpc357_engage.py` (key `storymode-cpc357-v1`) |
 | `build_cat405.py` | CAT405 | CAT405 notes page on the owner's MyMakanRoute project (Topics 1 to 6, Status, Meeting). No slides; same helpers and CSS as CSE341 |
 | `build_cat402.py` | CAT402 | CAT402 notes page (Topics 1 to 8, Mini project, Exclusive Tips). Same helpers and CSS as CSE341. Topics 6 to 8 content in `cat402_more.py`; engagement content in `cat402_engage.py` (key `storymode-cat402-v1`); `extra_cat402.css` lays the 8-topic chain out four per row |
 | `build_cse341.py` | CSE341 | CSE341 notes page (Topics 1 to 5). Copies the SVG helpers from `build_cmt323.py` and uses `extra_cmt323.css` for diagrams |
