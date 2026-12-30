@@ -3,10 +3,11 @@
   "IoT Protocols" updated (44 slides, PDF dated 17 Dec 2026)   -> Topic 5
   "Cloud Technology" v2 (30 slides, PDF dated 17 Dec 2026)     -> Topic 6
 Topic 4 also keeps the network-basics part (PAN/LAN/WAN, OSI vs TCP/IP) of the earlier Lecture 5 deck, labelled.
-Topic 7 (data analytics and security, older decks) stays in build_cpc357.py.
+Topics 7 and 8 (data analytics, security) are in cpc357_data.py, which build() calls at the end.
 Content rules as for the rest of the page: only what is in the decks, my own links and answers labelled, diagrams redrawn (no slide pictures).
 build(...) takes the SVG helpers from build_cpc357.py so the drawings match the other topics."""
 from notes_lib import mindmap, terms, psn, qa
+import cpc357_data
 
 
 def table(head, rows):
@@ -504,7 +505,7 @@ def build(svg, box, txt, arr, ln):
             'Thousands of devices now send messages non-stop. What receives, stores and runs all of it?'),
      6: psn('Messages from thousands of devices need a place to land, be stored and be processed, and load comes in bursts.',
             'Rent it on demand: a cloud pipeline from ingestion to applications, with the right service model, storage and local/cloud split.',
-            'The data is stored, but is it any good, and who else can reach it?'),
+            'The data is stored, but is it any good, and what does it tell you?'),
     }
     D['weeks'] = [(4, 'IoT networks', 'Constrained networks, topologies, and the wireless technologies from RFID to NB-IoT.'),
                   (5, 'IoT protocols', '6LoWPAN, TCP and UDP, REST, CoAP and MQTT, and how to choose.'),
@@ -536,4 +537,4 @@ def build(svg, box, txt, arr, ln):
      ('10,000 devices, 200 bytes, every 60 s', 'About 167 messages/s, 14.4 million a day, 2.88 GB a day.'),
      ('Five constraints of cloud IoT', 'Latency, bandwidth and cost, connectivity, energy, vendor lock-in.'),
     ]
-    return D
+    return cpc357_data.add(D, table, cards3, svg, box, txt, arr, ln)
